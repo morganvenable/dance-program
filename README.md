@@ -2,7 +2,7 @@
 
 A single-page editor for social-dance DJs. You choose songs in Spotify. Then you label each recording with its dance styles and BPM, put the evening in order, check that each set is balanced, and print a wall program showing each song's dance and tempo.
 
-Open the editor: **https://OWNER.github.io/REPO/** (served by GitHub Pages from `index.html`)
+Open the editor: **https://morganvenable.github.io/dance-program/** (served by GitHub Pages from `index.html`)
 
 ## What it does
 
