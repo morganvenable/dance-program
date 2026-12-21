@@ -15,6 +15,12 @@ Build set lists for social dances. Pick songs in Spotify, then use this page to 
 - **Checks sets.** It warns about fast songs back to back, too many of one dance in a row, a waltz share that's too high or too low, and sets with too many fast songs or no slow one. Limits and tempo bands are editable. The defaults come from Richard Powers' and Stanford Dancebreak's social-dance DJ guidance; blues and fusion are left for you to set.
 - **Prints** on Letter landscape, two sets per page.
 
+## Dances and BPM in Spotify
+
+[setlist.user.js](https://morganvenable.github.io/dance-program/setlist.user.js) is a Tampermonkey script for Chrome. Opening that link with Tampermonkey installed offers to install it. While you browse the Spotify web player, each track row shows the song's dances, BPM and meter from your catalog. `~` marks an estimated BPM, songs without a label show "not in catalog", and songs already in your set list are ticked.
+
+The script reads the catalog of this page at morganvenable.github.io. Open the page once after installing, and again after editing, so Spotify sees the latest labels. It doesn't work in the Spotify desktop app.
+
 ## Your data
 
 Your song catalog and set list are saved in your browser. In Chrome or Edge you can link a JSON file, for example in Google Drive or Documents, and changes save to it automatically. **Download JSON backup** and **Merge backup** move a catalog between browsers. Each web address has its own browser storage, so make a backup before switching between copies of the page.
