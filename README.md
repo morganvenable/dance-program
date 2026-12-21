@@ -1,44 +1,38 @@
-# Dance Program
+# Set list
 
-A single-page editor for social-dance DJs. You choose songs in Spotify. Then you label each recording with its dance styles and BPM, put the evening in order, check that each set is balanced, and print a wall program showing each song's dance and tempo.
+Build set lists for social dances. Pick songs in Spotify, then use this page to label each song's dances and BPM, put the evening in order, check the sets for balance, and print the set list for the wall.
 
-Open the editor: **https://morganvenable.github.io/dance-program/** (served by GitHub Pages from `index.html`)
+**Open it:** https://morganvenable.github.io/dance-program/
 
 ## What it does
 
-- **Catalog.** You label each recording once, with one or more dance styles (`Waltz / Fusion`) and a BPM. Every later program reuses the label. **Tonight** changes the dance for one song in one program without changing the catalog.
-- **Tempo help.** **Find missing BPM** asks ReccoBeats for estimates. **Tap** lets you tap the tempo with the spacebar, and ×2 / ÷2 / ×3 / ÷3 fix half- and double-time readings.
-- **Spotify sync, always manual.**
-  - **Get new songs from Spotify** brings in songs you added to the playlist and removes ones you deleted there, after you confirm. Your order stays the same.
-  - **Send order to Spotify** previews the reorder, then reorders the playlist to match the editor and reads it back to check. It never adds or removes songs.
-  - Breaks, dance labels and BPM never leave your browser.
-- **Set checks.** Warnings appear when:
-  - two fast songs play back to back;
-  - one dance plays too many times in a row;
-  - a set's waltz share is too high or too low;
-  - a set has too many fast songs or no slow one.
-
-  You can edit every limit and tempo band. The defaults come from published social-dance DJ guidance (Richard Powers' DJ tips and Stanford Dancebreak's DJ guidelines). Blues and fusion are left for you to set.
-- **Printing.** The program prints on Letter landscape, two sets per page.
+- **Remembers songs.** Each song's dances and BPM are saved once and reused in every set list. A song can have several dances, such as `Waltz / Fusion`. **Tonight** changes the dance for one set list only.
+- **Finds tempos.** **Find missing BPM** gets estimates from ReccoBeats. **Tap** counts tempo from the spacebar, and ×2, ÷2, ×3 and ÷3 fix half-time and double-time readings.
+- **Keeps Spotify in step, only when you ask.**
+  - **Get new songs from Spotify** adds songs you put on the playlist and removes songs you deleted there, after asking. Your order is kept.
+  - **Send order to Spotify** shows the changes, then reorders the playlist to match your set list and checks the result. It never adds or removes songs.
+  - Breaks, dances and BPM stay in your browser.
+- **Checks sets.** It warns about fast songs back to back, too many of one dance in a row, a waltz share that's too high or too low, and sets with too many fast songs or no slow one. Limits and tempo bands are editable. The defaults come from Richard Powers' and Stanford Dancebreak's social-dance DJ guidance; blues and fusion are left for you to set.
+- **Prints** on Letter landscape, two sets per page.
 
 ## Your data
 
-Everything is stored in your browser. In Chrome or Edge you can also link a JSON catalog file, for example in a synced Drive or Documents folder, and the editor saves to it automatically. **Download JSON backup** and **Merge backup** move a catalog between browsers or computers. A different web address has separate browser storage, so take a backup before switching from one copy of the editor to another.
+Your song catalog and set list are saved in your browser. In Chrome or Edge you can link a JSON file, for example in Google Drive or Documents, and changes save to it automatically. **Download JSON backup** and **Merge backup** move a catalog between browsers. Each web address has its own browser storage, so make a backup before switching between copies of the page.
 
 ## Connecting Spotify
 
 1. In the [Spotify developer dashboard](https://developer.spotify.com/dashboard), create an app that uses the Web API.
-2. Add the editor's address, shown under **Connect Spotify**, as a redirect URI.
-3. Paste the app's client ID into the editor. It is stored only in your browser.
+2. Add the page's address, shown under **Connect Spotify**, as a redirect URI.
+3. Paste the app's client ID into the page. It's stored only in your browser.
 
-Sign-in uses PKCE, so no client secret is needed. While a Spotify app is in development mode, only the users added to it in the dashboard can sign in.
+No client secret is needed. While a Spotify app is in development mode, only people added as users in its dashboard can sign in.
 
-If you open `index.html` straight from disk, the editor uses `http://127.0.0.1:8765/` as the redirect URI. After you approve access, copy the address from the new tab back into the editor.
+Opened as a file from disk, the page uses `http://127.0.0.1:8765/` as the redirect URI. After approving, copy the address from the new tab back into the page.
 
-## Community song data
+## Shared song data
 
-`data/` will hold a shared, CC0-licensed dataset of song metadata for social dancing. It covers each track's dance styles, BPM and meter, plus which DJ set lists each value came from. See [data/README.md](data/README.md).
+`data/` will hold a shared, CC0 catalog of songs for social dancing: each song's dances, BPM and meter, and which DJs' set lists they came from. See [data/README.md](data/README.md).
 
 ## License
 
-[CC0 1.0](LICENSE), dedicated to the public domain. The example program lists real song titles and artists. Those are facts and include no audio.
+[CC0 1.0](LICENSE): public domain. The example set list includes song titles and artists only, with no audio.
