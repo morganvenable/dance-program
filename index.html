@@ -341,6 +341,25 @@ function importCatalog(t){
  for(let x of a){let k=x.id||'text:'+JSON.stringify([x.t,x.a]).toLowerCase(),m=s.db[k]??={t:x.t,a:x.a,b:'',d:''};if(x.d)m.d=x.d;if(x.b){m.b=x.b;m.src='Catalog CSV'}}
  draw();say(a.length+' catalog rows processed.')
 }
+// Labels made in Spotify with the set list Tampermonkey script arrive here. The reply names
+// what was saved so the script can clear it.
+addEventListener('message',e=>{
+ if(e.data?.type!=='setlist-labels'||!ready)return
+ let ok={},n=0
+ for(let[k,m]of Object.entries(e.data.songs||{})){
+  if(!/^[A-Za-z0-9]{22}$/.test(k)||!m||typeof m!=='object')continue
+  let x=s.db[k]??={t:String(m.t||''),a:String(m.a||''),b:'',d:''}
+  if(!x.t&&m.t)x.t=String(m.t);if(!x.a&&m.a)x.a=String(m.a)
+  if(typeof m.d==='string'){x.d=m.d.split('/').map(v=>v.trim()).filter(Boolean).join('/');s.customDances=[...new Set([...(s.customDances||[]),...x.d.split('/')].filter(Boolean))]}
+  if('b' in m){x.b=Number(m.b)||'';x.src=x.b?String(m.src||'Edited'):''}
+  ok[k]=m.at;n++
+ }
+ if(!n)return
+ draw()
+ if(localStorage.getItem(key)!==JSON.stringify(s))return
+ say(songsN(n,'song')+' labelled in Spotify added to the catalog.')
+ postMessage({type:'setlist-labels-ok',ok},'*')
+})
 let diskText='',db,handle,ready=false,dirty=false,busy=false,timer,last='',stamp=0
 function note(t){$('saved').textContent=t+' · '+songsN(Object.keys(s.db).length,'song')+' in catalog'}
 function storeOp(mode,action){return new Promise((ok,bad)=>{let tx=db.transaction('data',mode),r=action(tx.objectStore('data'));tx.oncomplete=()=>ok(r.result);tx.onabort=()=>bad(tx.error||Error('Storage failed'))})}

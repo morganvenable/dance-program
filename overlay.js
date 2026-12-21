@@ -4,7 +4,7 @@
 
 (function () {
   'use strict'
-  const STORE = 'catalog'
+  const STORE = 'catalog', EDITS = 'edits'
   const PAGE_KEY = 'pacifica.program.v1'
 
   // On a set list page (hosted, or a copy opened from disk): merge its catalog into Tampermonkey
@@ -28,8 +28,21 @@
         GM_setValue(STORE, { db, inList, title: songs.length ? s.title || '' : prev.title, copied: Date.now() })
       } catch (e) { /* a half-written save; the next check picks it up */ }
     }
-    copy()
-    setInterval(copy, 2000)
+    // Labels made in Spotify wait in Tampermonkey storage until a set list page takes them.
+    // The page replies with what it saved; only those exact edits are cleared.
+    const deliver = () => {
+      const edits = GM_getValue(EDITS, {})
+      if (Object.keys(edits).length) window.postMessage({ type: 'setlist-labels', songs: edits }, '*')
+    }
+    window.addEventListener('message', e => {
+      if (e.data?.type !== 'setlist-labels-ok') return
+      const edits = { ...GM_getValue(EDITS, {}) }
+      for (const [id, at] of Object.entries(e.data.ok || {})) if (edits[id]?.at === at) delete edits[id]
+      GM_setValue(EDITS, edits)
+    })
+    const tick = () => { copy(); deliver() }
+    tick()
+    setInterval(tick, 2000)
     return
   }
 
@@ -71,12 +84,16 @@
   const fromTitle = (t, d) => TITLE_DANCES
     .filter(([re, name]) => re.test(t || '') && !(d || '').toLowerCase().includes(name.toLowerCase()))
     .map(([, name]) => name)
+  // Labels you set in Spotify (edits) come first, then your catalog, then shared data.
+  let edits = GM_getValue(EDITS, {})
   const entry = (id, title) => {
-    const u = cat?.db?.[id] || {}, h = shared.songs[id] || {}
-    const known = u.d || h.d || '', b = u.b || h.b || ''
-    const guessed = fromTitle(title || u.t || h.t, known)
+    const x = edits[id], u = cat?.db?.[id] || {}, h = shared.songs[id] || {}
+    let known = u.d || h.d || '', b = u.b || h.b || '', src = u.b ? u.src : h.src
+    if (x && typeof x.d === 'string') known = x.d
+    if (x && x.b !== undefined) { b = x.b; src = x.src }
+    const guessed = x && typeof x.d === 'string' ? [] : fromTitle(title || u.t || h.t, known)
     const d = [known, ...guessed].filter(Boolean).join('/')
-    return d || b ? { d, b, src: u.b ? u.src : h.src, mine: !!(u.d || u.b), guessed } : null
+    return d || b ? { d, b, src, mine: !!(x || u.d || u.b), guessed } : null
   }
 
   // BPM estimates from ReccoBeats for songs without a saved BPM. Kept apart from the catalog;
@@ -124,6 +141,22 @@
     .sl-known{background:#1f3b38;color:#e8fff9}
     .sl-part{background:#3a3424;color:#ffe9b0}
     .sl-none{background:transparent;color:#8a8a8a;border:1px solid #444}
+    .sl-chip{cursor:pointer}.sl-chip:hover{outline:1px solid #ffffff80}
+    .sl-pop{position:fixed;z-index:99999;width:340px;padding:14px;border-radius:8px;background:#282828;color:#fff;box-shadow:0 12px 32px #000a;font:13px/1.4 system-ui,sans-serif}
+    .sl-pop h3{margin:0 0 10px;font:700 14px system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .sl-pop .sl-ds{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+    .sl-pop .sl-ds button{padding:3px 9px;border:1px solid #555;border-radius:12px;background:none;color:#ddd;font:12px system-ui,sans-serif;cursor:pointer}
+    .sl-pop .sl-ds button.on{background:#1ed760;border-color:#1ed760;color:#000;font-weight:600}
+    .sl-pop input{box-sizing:border-box;padding:6px 8px;border:1px solid #555;border-radius:4px;background:#121212;color:#fff;font:13px system-ui,sans-serif}
+    .sl-pop .sl-d{width:100%;margin-bottom:10px}
+    .sl-pop .sl-row{display:flex;align-items:center;gap:6px}
+    .sl-pop .sl-b{width:80px}
+    .sl-pop .sl-note{margin:4px 0 12px;color:#a7a7a7;font-size:12px}
+    .sl-pop button.sl-x{padding:5px 9px;border:1px solid #555;border-radius:4px;background:none;color:#ddd;cursor:pointer}
+    .sl-pop .sl-go{display:flex;justify-content:flex-end;gap:8px}
+    .sl-pop .sl-go button{padding:7px 16px;border:0;border-radius:16px;font:700 13px system-ui,sans-serif;cursor:pointer}
+    .sl-pop .sl-save{background:#1ed760;color:#000}.sl-pop .sl-cancel{background:none;color:#fff}
+    .sl-lead{margin:0 8px 0 0!important}
     .sl-in{margin-left:6px;color:#1ed760;font:700 11px system-ui,sans-serif}`
   document.head.appendChild(style)
 
@@ -135,16 +168,88 @@
     el.className = 'sl-chip'
     if (!m || (!m.d && !m.b)) {
       el.classList.add('sl-none')
-      el.textContent = 'not in catalog'
-      el.title = 'No dance or BPM saved for this song yet.'
+      el.textContent = 'add dance'
+      el.title = 'No dance or BPM known for this song. Click to add.'
       return el
     }
     const bpm = m.b ? (m.src === 'Estimate' ? '~' : '') + Math.round(m.b) + ' BPM' : 'BPM?'
     const meter = m.d ? meterOf(m.d) : ''
     el.classList.add(m.d && m.b ? 'sl-known' : 'sl-part')
     el.textContent = [m.d || 'dance?', bpm, meter].filter(Boolean).join(' · ')
-    el.title = (m.src === 'Estimate' ? '~ means the BPM is an estimate. ' : '') + (m.guessed?.length ? m.guessed.join(' and ') + ' taken from the title. ' : '') + (m.mine ? 'From your set list catalog.' : m.guessed?.length && !m.src ? '' : 'From the shared song data.')
+    el.title = (m.src === 'Estimate' ? '~ means the BPM is an estimate. ' : '') + (m.guessed?.length ? m.guessed.join(' and ') + ' taken from the title. ' : '') + (m.mine ? 'From your set list catalog.' : m.guessed?.length && !m.src ? '' : 'From the shared song data.') + ' Click to edit.'
     return el
+  }
+
+  // Editor: click a label to set dances and correct the BPM.
+  const COMMON = ['Waltz', 'Cross-Step Waltz', 'Rotary Waltz', 'Polka', 'Hambo', 'Schottische', 'Mazurka', 'Swing',
+    'West Coast Swing', 'Blues', 'Fusion', 'Tango', 'Foxtrot', 'Two-Step']
+  const split = d => String(d || '').split('/').map(v => v.trim()).filter(Boolean)
+  const danceNames = () => {
+    const seen = new Set(COMMON)
+    for (const m of [...Object.values(cat?.db || {}), ...Object.values(edits)]) split(m.d).forEach(v => seen.add(v))
+    return [...seen]
+  }
+  let pop = null
+  const close = () => { pop?.remove(); pop = null }
+  const quiet = el => ['click', 'dblclick', 'mousedown', 'mouseup', 'pointerdown', 'keydown', 'keyup', 'keypress']
+    .forEach(t => el.addEventListener(t, e => e.stopPropagation()))
+  document.addEventListener('mousedown', e => { if (pop && !pop.contains(e.target)) close() }, true)
+  addEventListener('keydown', e => { if (pop && e.key === 'Escape') close() }, true)
+
+  function openEditor(chip, id, title, artist) {
+    close()
+    const m = entry(id, title) || {}
+    const e = est[id]?.b
+    const b0 = m.b || e || '', src0 = m.b ? m.src : e ? 'Estimate' : ''
+    pop = document.createElement('div')
+    pop.className = 'sl-pop'
+    pop.innerHTML = '<h3></h3><div class="sl-ds"></div><input class="sl-d" placeholder="Dances, separated by /">' +
+      '<div class="sl-row"><span>BPM</span><input class="sl-b" type="number" min="0" step="0.1">' +
+      '<button class="sl-x" data-f="2">×2</button><button class="sl-x" data-f="0.5">÷2</button></div>' +
+      '<div class="sl-note"></div><div class="sl-go"><button class="sl-cancel">Cancel</button><button class="sl-save">Save</button></div>'
+    const $ = q => pop.querySelector(q)
+    $('h3').textContent = title
+    const dIn = $('.sl-d'), bIn = $('.sl-b')
+    dIn.value = (m.d || '').split('/').join(' / ')
+    bIn.value = b0 ? Math.round(b0 * 10) / 10 : ''
+    $('.sl-note').textContent = !b0 ? 'No BPM found for this song.' : src0 === 'Estimate' ? 'BPM estimated by ReccoBeats. Correct it if it\'s off.' : 'BPM from your labels.'
+    const sync = () => {
+      const on = split(dIn.value).map(v => v.toLowerCase())
+      pop.querySelectorAll('.sl-ds button').forEach(btn => btn.classList.toggle('on', on.includes(btn.textContent.toLowerCase())))
+    }
+    for (const name of danceNames()) {
+      const btn = document.createElement('button')
+      btn.textContent = name
+      btn.onclick = () => {
+        const list = split(dIn.value), i = list.findIndex(v => v.toLowerCase() === name.toLowerCase())
+        i < 0 ? list.push(name) : list.splice(i, 1)
+        dIn.value = list.join(' / ')
+        sync()
+      }
+      $('.sl-ds').appendChild(btn)
+    }
+    dIn.oninput = sync
+    pop.querySelectorAll('[data-f]').forEach(btn => { btn.onclick = () => { if (Number(bIn.value)) bIn.value = Math.round(bIn.value * btn.dataset.f * 10) / 10 } })
+    const save = () => {
+      const x = { t: title, a: artist, d: split(dIn.value).join('/'), at: Date.now() }
+      const b = Number(bIn.value) || ''
+      if (String(b) !== String(b0 ? Math.round(b0 * 10) / 10 : '')) { x.b = b; x.src = b ? 'Edited' : '' }
+      else if (src0 === 'Estimate') { x.b = b0; x.src = 'Estimate' }
+      edits = { ...GM_getValue(EDITS, {}), [id]: x }
+      GM_setValue(EDITS, edits)
+      close()
+      all()
+    }
+    $('.sl-save').onclick = save
+    $('.sl-cancel').onclick = close
+    pop.addEventListener('keydown', e => { if (e.key === 'Enter') save() })
+    quiet(pop)
+    sync()
+    document.body.appendChild(pop)
+    const r = chip.getBoundingClientRect(), h = pop.offsetHeight
+    pop.style.left = Math.max(8, Math.min(r.left, innerWidth - 348)) + 'px'
+    pop.style.top = (r.bottom + 6 + h < innerHeight ? r.bottom + 6 : Math.max(8, r.top - 6 - h)) + 'px'
+    dIn.focus()
   }
 
   function label(row) {
@@ -160,12 +265,18 @@
     // Put the label on the artist line, which every track list shows, so rows keep their height.
     const artist = link.parentElement.querySelector('a[href^="/artist/"]')
     const line = artist ? artist.parentElement : link.parentElement
-    line.appendChild(chipFor(id, title))
+    const chip = chipFor(id, title)
+    quiet(chip)
+    chip.addEventListener('click', () => openEditor(chip, id, title, artist?.textContent.trim() || ''))
+    // On the artist line the label goes first, so a long artist name can't push it out of view.
+    const put = el => artist ? line.insertBefore(el, artist) : line.appendChild(el)
+    if (artist) chip.classList.add('sl-lead')
+    put(chip)
     if (cat?.inList?.includes(id)) {
       const tick = document.createElement('span')
-      tick.className = 'sl-in'
+      tick.className = 'sl-in' + (artist ? ' sl-lead' : '')
       tick.textContent = '✓ in set list'
-      line.appendChild(tick)
+      put(tick)
     }
   }
 
@@ -178,6 +289,7 @@
   }).observe(document.body, { childList: true, subtree: true })
   GM_addValueChangeListener(STORE, (_k, _old, next) => { cat = next; all() })
   GM_addValueChangeListener(SHARED, (_k, _old, next) => { shared = next || { songs: {}, at: 0 }; all() })
+  GM_addValueChangeListener(EDITS, (_k, _old, next) => { edits = next || {}; all() })
   GM_addValueChangeListener(EST, (_k, _old, next) => { est = next || {}; all() })
   all()
 })()
