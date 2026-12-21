@@ -17,9 +17,9 @@ Build set lists for social dances. Pick songs in Spotify, then use this page to 
 
 ## Dances and BPM in Spotify
 
-[setlist.user.js](https://morganvenable.github.io/dance-program/setlist.user.js) is a Tampermonkey script for Chrome. Opening that link with Tampermonkey installed offers to install it. While you browse the Spotify web player, each track row shows the song's dances, BPM and meter from your catalog. `~` marks an estimated BPM, songs without a label show "not in catalog", and songs already in your set list are ticked.
+[setlist.user.js](https://morganvenable.github.io/dance-program/setlist.user.js) is a Tampermonkey script for Chrome. Opening that link with Tampermonkey installed offers to install it. While you browse the Spotify web player, each track row shows the song's dances, BPM and meter from your catalog. Songs without a saved BPM get an estimate from [ReccoBeats](https://reccobeats.com), marked `~`. Songs with neither show "not in catalog", and songs already in your set list are ticked. Meter is inferred from the dance name; no public source gives a song's time signature.
 
-The script reads the catalog of this page at morganvenable.github.io. Open the page once after installing, and again after editing, so Spotify sees the latest labels. It doesn't work in the Spotify desktop app.
+The script picks up labels from this page at morganvenable.github.io, and from a copy saved on your computer as `DanceProgram.html` or `setlist….html`. For a saved copy, turn on "Allow access to file URLs" for Tampermonkey in `chrome://extensions`. Labels from every copy are combined; opening an empty copy doesn't remove any. Open the copy you edited after a change so Spotify sees it. The script doesn't work in the Spotify desktop app.
 
 ## Your data
 
