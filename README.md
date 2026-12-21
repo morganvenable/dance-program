@@ -28,12 +28,10 @@ Your song catalog and set list are saved in your browser. In Chrome or Edge you 
 ## Connecting Spotify
 
 1. In the [Spotify developer dashboard](https://developer.spotify.com/dashboard), create an app that uses the Web API.
-2. Add the page's address, shown under **Connect Spotify**, as a redirect URI.
+2. Add `https://morganvenable.github.io/dance-program/` as a redirect URI.
 3. Paste the app's client ID into the page. It's stored only in your browser.
 
 No client secret is needed. While a Spotify app is in development mode, only people added as users in its dashboard can sign in.
-
-Opened as a file from disk, the page uses `http://127.0.0.1:8765/` as the redirect URI. After approving, copy the address from the new tab back into the page.
 
 ## Shared song data
 
