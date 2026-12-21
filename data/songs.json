@@ -1,0 +1,408 @@
+{
+ "license": "CC0-1.0",
+ "about": "Dances and BPM for social-dance songs, keyed by Spotify track ID. See README.md.",
+ "sources": {
+  "dj-1": "A Bay Area waltz DJ's set list, December 2026"
+ },
+ "songs": {
+  "4LIFyLAf6BCfgLi5Xq62mh": {
+   "t": "Bluebird",
+   "a": "Sara Bareilles",
+   "isrc": "USSM11001703",
+   "d": "Cross-Step Waltz",
+   "b": 94.0,
+   "src": "DJ",
+   "from": [
+    "dj-1"
+   ]
+  },
+  "3G5zOkX5R6i6QDuyY7xNRH": {
+   "t": "Beautiful Stranger",
+   "a": "Marcus King",
+   "isrc": "USC4R1906992",
+   "d": "Rotary Waltz",
+   "b": 111.7,
+   "src": "Estimate",
+   "from": [
+    "dj-1"
+   ]
+  },
+  "6uNvRpERbXUapVodQrEgJy": {
+   "t": "If You Keep Leaving Me",
+   "a": "Anderson East",
+   "isrc": "USAT21703901",
+   "d": "Rotary Waltz",
+   "b": 131.3,
+   "src": "Estimate",
+   "from": [
+    "dj-1"
+   ]
+  },
+  "2f20DUGCEFXYldysQyyQD5": {
+   "t": "Going to Fennario",
+   "a": "The Mountain Goats",
+   "isrc": "QM6MZ2683457",
+   "d": "Polka",
+   "b": 110.0,
+   "src": "DJ",
+   "from": [
+    "dj-1"
+   ]
+  },
+  "4GUaG3df9nbrj77GKEB76j": {
+   "t": "Forever You and Me",
+   "a": "The Teskey Brothers",
+   "isrc": "AUHMH1710012",
+   "d": "Rotary Waltz",
+   "b": 175.2,
+   "src": "Estimate",
+   "from": [
+    "dj-1"
+   ]
+  },
+  "5bYOsPMgWyQc94vtLz92ZH": {
+   "t": "Loved by You",
+   "a": "KIRBY",
+   "isrc": "USCGJ1656269",
+   "d": "Waltz/Blues",
+   "b": 78.6,
+   "src": "Estimate",
+   "from": [
+    "dj-1"
+   ]
+  },
+  "70B3wYPCHZhsNaJCfvpZoh": {
+   "t": "The Mates Of Soul - 2015 Remastered",
+   "a": "Taylor John Williams",
+   "isrc": "TCACH1559664",
+   "d": "Blues",
+   "b": 95.0,
+   "src": "DJ",
+   "from": [
+    "dj-1"
+   ]
+  },
+  "08TmRNaaezzsowLSXk9zYO": {
+   "t": "Birds",
+   "a": "Dominique Fils-Aimé",
+   "isrc": "CADXP1800003",
+   "d": "Fusion",
+   "b": 131.0,
+   "src": "Estimate",
+   "from": [
+    "dj-1"
+   ]
+  },
+  "0DwkRL2SX2UDhV06cKVc2c": {
+   "t": "Od Ebra do Dunava",
+   "a": "Barcelona Gipsy balKan Orchestra",
+   "isrc": "ES6101629404",
+   "d": "Polka",
+   "b": 113.3,
+   "src": "Estimate",
+   "from": [
+    "dj-1"
+   ]
+  },
+  "6nwGcl0Var9gDKylIoXV1W": {
+   "t": "Keep Me Guessing",
+   "a": "Mingo Fishtrap",
+   "isrc": "ushm91153439",
+   "d": "Cross-Step Waltz",
+   "b": 102.6,
+   "src": "Estimate",
+   "from": [
+    "dj-1"
+   ]
+  },
+  "5AMrnF761nziCWUfjBgRUI": {
+   "t": "Waltz #2 (XO)",
+   "a": "Elliott Smith",
+   "isrc": "USDW19804802",
+   "d": "Rotary Waltz",
+   "b": 132.2,
+   "src": "Estimate",
+   "from": [
+    "dj-1"
+   ]
+  },
+  "50Ky2rqxyKy9wCRu3iEZkH": {
+   "t": "Östgöta-Hambo",
+   "a": "Laurie Hart & Andrew VanNorstrand",
+   "isrc": "ushm81232662",
+   "d": "Hambo",
+   "b": 138.1,
+   "src": "Estimate",
+   "from": [
+    "dj-1"
+   ]
+  },
+  "5FXbGAnqyeNA06wbU4sHq9": {
+   "t": "Hey, Little Songbird",
+   "a": "Anaïs Mitchell, Greg Brown",
+   "isrc": "USRB41000005",
+   "d": "Waltz",
+   "b": 129.4,
+   "src": "Estimate",
+   "from": [
+    "dj-1"
+   ]
+  },
+  "0TMSVef2B1NnVCqonuIiEz": {
+   "t": "Come On Eileen",
+   "a": "Dexys Midnight Runners",
+   "isrc": "GBF088200340",
+   "d": "Polka",
+   "from": [
+    "dj-1"
+   ]
+  },
+  "28wOrLWppWjKLJpDri2l36": {
+   "t": "Ain’t No Ash Will Burn",
+   "a": "Ken & Brad Kolodner, Brad Kolodner, Ken Kolodner",
+   "isrc": "QMAAK2001794",
+   "d": "Rotary Waltz",
+   "from": [
+    "dj-1"
+   ]
+  },
+  "4X5bsw591LZQRl3iV8ZHl8": {
+   "t": "BLOOD MOON RISING",
+   "a": "Devin Shamel",
+   "isrc": "USLD91782850",
+   "d": "Cross-Step Waltz",
+   "from": [
+    "dj-1"
+   ]
+  },
+  "1pWRYRMf2eg45qR7QGj1q0": {
+   "t": "Natzurka",
+   "a": "Accordzêam",
+   "isrc": "FR6V81395167",
+   "d": "Waltz",
+   "b": 113.6,
+   "src": "Estimate",
+   "from": [
+    "dj-1"
+   ]
+  },
+  "2ApfJvLr7RbhJl6NOVhEu6": {
+   "t": "Singularity",
+   "a": "BTS",
+   "isrc": "QM6MZ1886137",
+   "d": "Cross-Step Waltz",
+   "b": 104.0,
+   "src": "Estimate",
+   "from": [
+    "dj-1"
+   ]
+  },
+  "3NTacV5QnCmROM4MT9w1AL": {
+   "t": "Washington D.C. Hospital Center Blues - Remastered 2024",
+   "a": "Skip James",
+   "isrc": "USC4R2441713",
+   "d": "Blues",
+   "b": 71.6,
+   "src": "Estimate",
+   "from": [
+    "dj-1"
+   ]
+  },
+  "3SktMqZmo3M9zbB7oKMIF7": {
+   "t": "Gravity",
+   "a": "John Mayer",
+   "isrc": "USSM10603628",
+   "d": "Cross-Step Waltz",
+   "b": 123.8,
+   "src": "Estimate",
+   "from": [
+    "dj-1"
+   ]
+  },
+  "69RqXU2Q7jnK7rlSAnbObO": {
+   "t": "Des hauts débats",
+   "a": "Accordzêam",
+   "isrc": "FR6V81396963",
+   "d": "Waltz/Mazurka",
+   "b": 67.0,
+   "src": "Estimate",
+   "from": [
+    "dj-1"
+   ]
+  },
+  "0815caqt2Lytro5EIzMufT": {
+   "t": "You And Me",
+   "a": "Lifehouse",
+   "isrc": "USDW10500001",
+   "d": "Rotary Waltz",
+   "b": 139.9,
+   "src": "Estimate",
+   "from": [
+    "dj-1"
+   ]
+  },
+  "43KOEciQpZGMVrBsUoPkVk": {
+   "t": "Bill Bailey Won't You Please Come Home",
+   "a": "Ella Fitzgerald",
+   "isrc": "USGR19905404",
+   "d": "Swing",
+   "b": 132.3,
+   "src": "Estimate",
+   "from": [
+    "dj-1"
+   ]
+  },
+  "1UQfMZ9AIW38YBrcgUpwkP": {
+   "t": "Heartattack And Vine",
+   "a": "Tom Waits",
+   "isrc": "USEE10170332",
+   "d": "Fusion",
+   "from": [
+    "dj-1"
+   ]
+  },
+  "4E2QRNnzHyINQ60TSOeeMM": {
+   "t": "Olles Hambo",
+   "a": "Andrea Hoag, Loretta Kelley, Charlie Pilzer",
+   "isrc": "USA370353579",
+   "d": "Hambo",
+   "b": 124.7,
+   "src": "Estimate",
+   "from": [
+    "dj-1"
+   ]
+  },
+  "4kbj5MwxO1bq9wjT5g9HaA": {
+   "t": "Shut Up and Dance",
+   "a": "WALK THE MOON",
+   "isrc": "USRC11401949",
+   "d": "Polka",
+   "b": 128.0,
+   "src": "Estimate",
+   "from": [
+    "dj-1"
+   ]
+  },
+  "3f1CUDEOjaPIfLhXG71h71": {
+   "t": "I Can't Get Enough of Lovin' you",
+   "a": "The Vintage Explosion",
+   "isrc": "TCAJQ2559577",
+   "d": "Rotary Waltz",
+   "b": 181.0,
+   "src": "DJ",
+   "from": [
+    "dj-1"
+   ]
+  },
+  "4jgF1sLf3TkQbZkLHsc6SI": {
+   "t": "Through It All",
+   "a": "Charlie Puth",
+   "isrc": "USAT21704224",
+   "d": "Cross-Step Waltz",
+   "b": 119.1,
+   "src": "Estimate",
+   "from": [
+    "dj-1"
+   ]
+  },
+  "6ol3k9BqQi7tOX98KPnVPa": {
+   "t": "Rollin' On",
+   "a": "Jackie Venson",
+   "isrc": "QMHE72100016",
+   "d": "Blues",
+   "b": 99.1,
+   "src": "Estimate",
+   "from": [
+    "dj-1"
+   ]
+  },
+  "2PIvq1pGrUjY007X5y1UpM": {
+   "t": "Earned It (Fifty Shades Of Grey) - From The \"Fifty Shades Of Grey\" Soundtrack",
+   "a": "The Weeknd",
+   "isrc": "USUG11401951",
+   "d": "Waltz",
+   "b": 119.8,
+   "src": "Estimate",
+   "from": [
+    "dj-1"
+   ]
+  },
+  "41oeGHsIkl8UfgwEbyRuP8": {
+   "t": "Dark Times",
+   "a": "The Weeknd, Ed Sheeran",
+   "isrc": "USUG11500930",
+   "d": "Rotary Waltz",
+   "b": 131.0,
+   "src": "DJ",
+   "from": [
+    "dj-1"
+   ]
+  },
+  "6RUhbFEhrvGISaQ8u2j2JN": {
+   "t": "Dangerous Woman",
+   "a": "Ariana Grande",
+   "isrc": "USUM71601826",
+   "d": "Rotary Waltz",
+   "b": 134.1,
+   "src": "Estimate",
+   "from": [
+    "dj-1"
+   ]
+  },
+  "6FOpPA0a80RuBqqgDozvja": {
+   "t": "So Far Away",
+   "a": "Staind",
+   "isrc": "USEE10340188",
+   "d": "Rotary Waltz",
+   "b": 138.7,
+   "src": "Estimate",
+   "from": [
+    "dj-1"
+   ]
+  },
+  "0Cgp9qgoNaOBMBMKB7NE3T": {
+   "t": "Lovesick - Pagmahalasakit",
+   "a": "Cesca",
+   "isrc": "PHS032101886",
+   "d": "Rotary Waltz",
+   "b": 134.0,
+   "src": "DJ",
+   "from": [
+    "dj-1"
+   ]
+  },
+  "7KrzSy2ilJtOYXJte8eBVn": {
+   "t": "Stay Young, Go Dancing",
+   "a": "Death Cab for Cutie",
+   "isrc": "USAT21100676",
+   "d": "Waltz",
+   "b": 132.0,
+   "src": "DJ",
+   "from": [
+    "dj-1"
+   ]
+  },
+  "1tx7llBKmFG4jCbfoc50YN": {
+   "t": "If I Had You",
+   "a": "Benny Goodman Sextet",
+   "isrc": "USSM10025513",
+   "d": "Swing",
+   "b": 111.3,
+   "src": "Estimate",
+   "from": [
+    "dj-1"
+   ]
+  },
+  "024nBbxvX3NpCbrw5XZW3B": {
+   "t": "Alright, Okay, You Win",
+   "a": "Count Basie, Joe Williams",
+   "isrc": "USGR10000632",
+   "d": "Swing",
+   "b": 132.8,
+   "src": "Estimate",
+   "from": [
+    "dj-1"
+   ]
+  }
+ }
+}

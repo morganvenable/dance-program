@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Set list: dances and BPM in Spotify
 // @namespace    https://morganvenable.github.io/dance-program/
-// @version      0.2.0
+// @version      0.3.0
 // @description  Shows each song's dances, BPM and meter from your set list catalog on Spotify track rows, with BPM estimates for songs you haven't labelled.
 // @match        https://open.spotify.com/*
 // @match        https://morganvenable.github.io/dance-program/*
@@ -11,6 +11,7 @@
 // @grant        GM_addValueChangeListener
 // @grant        GM_xmlhttpRequest
 // @connect      api.reccobeats.com
+// @connect      morganvenable.github.io
 // @run-at       document-idle
 // @downloadURL  https://morganvenable.github.io/dance-program/setlist.user.js
 // @updateURL    https://morganvenable.github.io/dance-program/setlist.user.js
@@ -59,13 +60,47 @@
   }
   let cat = GM_getValue(STORE, null)
 
+  // Shared song data published with the page: dances and BPM other DJs have contributed.
+  // Your own labels win; shared data fills the gaps. Refreshed once a day.
+  const SHARED = 'shared', DAY = 864e5
+  let shared = GM_getValue(SHARED, { songs: {}, at: 0 })
+  if (Date.now() - shared.at > DAY) {
+    GM_xmlhttpRequest({
+      method: 'GET',
+      url: 'https://morganvenable.github.io/dance-program/data/songs.json',
+      timeout: 15000,
+      onload: r => {
+        if (r.status !== 200) return
+        try {
+          const songs = JSON.parse(r.responseText).songs || {}
+          GM_setValue(SHARED, { songs, at: Date.now() })
+        } catch (e) { /* bad file: keep what we had */ }
+      }
+    })
+  }
+  // A dance named in the song title ("Östgöta-Hambo", "Waltz #2") is added to its dances.
+  const TITLE_DANCES = [[/\b(waltz|valse?|vals)\b/i, 'Waltz'], [/\bhambo\b/i, 'Hambo'], [/\bpolka\b/i, 'Polka'],
+    [/\bmazur(ka|ek)\b/i, 'Mazurka'], [/\bschottis(che|ch)\b/i, 'Schottische'], [/\bpolska\b/i, 'Polska'],
+    [/\bblues\b/i, 'Blues'], [/\btango\b/i, 'Tango'], [/\bswing\b/i, 'Swing'], [/\bfox ?trot\b/i, 'Foxtrot'],
+    [/\btwo[- ]step\b/i, 'Two-Step'], [/\bcha[- ]cha\b/i, 'Cha-Cha'], [/\brumba\b/i, 'Rumba'], [/\bsamba\b/i, 'Samba']]
+  const fromTitle = (t, d) => TITLE_DANCES
+    .filter(([re, name]) => re.test(t || '') && !(d || '').toLowerCase().includes(name.toLowerCase()))
+    .map(([, name]) => name)
+  const entry = (id, title) => {
+    const u = cat?.db?.[id] || {}, h = shared.songs[id] || {}
+    const known = u.d || h.d || '', b = u.b || h.b || ''
+    const guessed = fromTitle(title || u.t || h.t, known)
+    const d = [known, ...guessed].filter(Boolean).join('/')
+    return d || b ? { d, b, src: u.b ? u.src : h.src, mine: !!(u.d || u.b), guessed } : null
+  }
+
   // BPM estimates from ReccoBeats for songs without a saved BPM. Kept apart from the catalog;
   // a miss is remembered for 30 days so the same song isn't looked up on every visit.
   const EST = 'estimates', MONTH = 30 * 864e5
   let est = GM_getValue(EST, {})
   const want = new Set(), asking = new Set()
   let busy = false
-  const needsLookup = id => !asking.has(id) && !cat?.db?.[id]?.b && !(est[id] && (est[id].b || Date.now() - est[id].at < MONTH))
+  const needsLookup = id => !asking.has(id) && !entry(id)?.b && !(est[id] && (est[id].b || Date.now() - est[id].at < MONTH))
   function lookup() {
     if (busy || !want.size) return
     busy = true
@@ -107,10 +142,10 @@
     .sl-in{margin-left:6px;color:#1ed760;font:700 11px system-ui,sans-serif}`
   document.head.appendChild(style)
 
-  function chipFor(id) {
-    let m = cat?.db?.[id]
+  function chipFor(id, title) {
+    let m = entry(id, title)
     const e = est[id]?.b
-    if (e && !m?.b) m = { d: m?.d || '', b: e, src: 'Estimate' }
+    if (e && !m?.b) m = { ...m, d: m?.d || '', b: e, src: 'Estimate' }
     const el = document.createElement('span')
     el.className = 'sl-chip'
     if (!m || (!m.d && !m.b)) {
@@ -123,7 +158,7 @@
     const meter = m.d ? meterOf(m.d) : ''
     el.classList.add(m.d && m.b ? 'sl-known' : 'sl-part')
     el.textContent = [m.d || 'dance?', bpm, meter].filter(Boolean).join(' · ')
-    el.title = (m.src === 'Estimate' ? '~ means the BPM is an estimate. ' : '') + 'From your set list catalog.'
+    el.title = (m.src === 'Estimate' ? '~ means the BPM is an estimate. ' : '') + (m.guessed?.length ? m.guessed.join(' and ') + ' taken from the title. ' : '') + (m.mine ? 'From your set list catalog.' : m.guessed?.length && !m.src ? '' : 'From the shared song data.')
     return el
   }
 
@@ -131,15 +166,16 @@
     const link = row.querySelector('a[href^="/track/"]')
     const id = link?.getAttribute('href').split('/')[2]?.split('?')[0]
     if (!id) return
+    const title = link.textContent.trim()
     if (needsLookup(id)) want.add(id)
-    const key = id + '|' + JSON.stringify(cat?.db?.[id] || null) + '|' + (est[id]?.b || '') + '|' + !!cat?.inList?.includes(id)
+    const key = id + '|' + JSON.stringify(entry(id, title)) + '|' + (est[id]?.b || '') + '|' + !!cat?.inList?.includes(id)
     if (row.dataset.slKey === key) return
     row.dataset.slKey = key
     row.querySelectorAll('.sl-chip,.sl-in').forEach(x => x.remove())
     // Put the label on the artist line, which every track list shows, so rows keep their height.
     const artist = link.parentElement.querySelector('a[href^="/artist/"]')
     const line = artist ? artist.parentElement : link.parentElement
-    line.appendChild(chipFor(id))
+    line.appendChild(chipFor(id, title))
     if (cat?.inList?.includes(id)) {
       const tick = document.createElement('span')
       tick.className = 'sl-in'
@@ -156,6 +192,7 @@
     requestAnimationFrame(() => { queued = false; all() })
   }).observe(document.body, { childList: true, subtree: true })
   GM_addValueChangeListener(STORE, (_k, _old, next) => { cat = next; all() })
+  GM_addValueChangeListener(SHARED, (_k, _old, next) => { shared = next || { songs: {}, at: 0 }; all() })
   GM_addValueChangeListener(EST, (_k, _old, next) => { est = next || {}; all() })
   all()
 })()

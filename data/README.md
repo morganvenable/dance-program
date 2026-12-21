@@ -1,6 +1,19 @@
-# Shared song data (planned)
+# Shared song data
 
-This folder will hold a shared catalog of songs for social dancing, with each song's dances, BPM and meter already worked out. The data is released under CC0.
+`songs.json` is a shared catalog of songs for social dancing, with each song's dances and BPM already worked out. The data is released under CC0. The Spotify script loads it, so these labels show in Spotify for anyone using the script, with their own labels taking priority.
+
+## songs.json
+
+Songs are keyed by Spotify track ID:
+
+```json
+"4LIFyLAf6BCfgLi5Xq62mh": {"t": "Bluebird", "a": "Sara Bareilles", "isrc": "USSM11001703",
+  "d": "Cross-Step Waltz", "b": 94, "src": "DJ", "from": ["dj-1"]}
+```
+
+`d` is one or more dances separated by `/`. `b` is BPM; `src` is `DJ` when a DJ set it and `Estimate` when it came from ReccoBeats. `from` lists the sources, described under `sources`.
+
+It currently holds one DJ's set list of 37 songs.
 
 ## Principles
 
@@ -9,7 +22,7 @@ This folder will hold a shared catalog of songs for social dancing, with each so
 - **Consent first.** A DJ's set list is included only with that DJ's permission. Each DJ chooses how they are credited: by name, by handle, or anonymously. No contact details are stored.
 - **Facts only.** Records hold Spotify track IDs, ISRCs, titles, artists and durations. No audio is stored.
 
-## Draft record shape
+## Planned record shape
 
 ```json
 {
@@ -23,4 +36,4 @@ This folder will hold a shared catalog of songs for social dancing, with each so
 }
 ```
 
-This shape is a draft. The file format, the shared list of dance names and the way contributions are submitted will be settled before the first data is added.
+This richer shape, a shared list of dance names and a way to submit contributions are still to be settled.
