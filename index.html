@@ -40,8 +40,8 @@
 <button onclick="pick('set')">Open playlist CSV</button> <button onclick="pick('tag')">Label CSV songs with one dance</button> <button onclick="manual()">Add song</button></details></section>
 <div id=msg role=status></div>
 <section><b>2 &nbsp; Build the set list</b><p><button onclick="lookup().catch(err)">Find missing BPM</button> Estimates from ReccoBeats for songs with Spotify IDs. Check them by ear.</p>
-<small>Dances and BPM are saved with each song and reused in every set list. List several dances with slashes, such as Waltz / Fusion. Type in the dance field or pick from the arrow. Tap plays the song and counts tempo from the spacebar. Drag the grip to reorder, or click it to type a position.</small>
-<p id=count></p><div id=check></div><details id=rulebox><summary>Set rules</summary><div id=rules></div><small>Tempo bands are in BPM, counting every beat (waltz MPM × 3). A song is slow below the first number and fast from the second. Defaults come from published social-dance DJ guidance: Richard Powers (cross-step waltz 108–120, fast Viennese from 160) and Stanford Dancebreak (polka 110–125, Lindy 125–160, West Coast 95–105). Blues and fusion are blank because no published ranges were found. Dances without a band aren’t tempo-checked. A break resets the in-a-row counts.</small></details><div id=rows></div><button onclick="pauseRow()">Add break</button></section>
+<small>Dances and BPM are saved with each song and reused in every set list. List several dances with slashes, such as Waltz / Fusion. Type in the dance field or pick from the arrow. Tap plays the song and counts tempo from the spacebar. Drag the grip to reorder, or click it to type a position. Breaks mark where sets end.</small>
+<p id=count></p><div id=check></div><details id=rulebox><summary>Set rules</summary><div id=rules></div><small>Tempo bands are in BPM, counting every beat (waltz MPM × 3). A song is slow below the first number and fast from the second. Defaults come from published social-dance DJ guidance: Richard Powers (cross-step waltz 108–120, fast Viennese from 160) and Stanford Dancebreak (polka 110–125, Lindy 125–160, West Coast 95–105). Blues and fusion are blank because no published ranges were found. Dances without a band aren’t tempo-checked. A break ends a set and resets the in-a-row counts.</small></details><div id=rows></div><button onclick="pauseRow()">Add break</button></section>
 <section><b>3 &nbsp; Print</b><div class=line><input id=title aria-label="Event title"><input id=date placeholder="Date or subtitle"><select id=size><option value="22">Wall · 22 pt</option><option value="16">Medium · 16 pt</option><option value="12">Compact · 12 pt</option></select><label><input type=checkbox id=cols>Two columns</label><label><input type=checkbox id=mpm>Waltz MPM</label><button class=main onclick="window.print()">Print / Save PDF</button></div>
 <small>Prints Letter landscape, two sets per page, sized automatically. Print at 100% scale with browser headers and footers off. Size and columns change only the preview below. Missing values print as dashes.</small></section>
 <input hidden type=file id=file></main>
@@ -88,9 +88,12 @@ function setDance(i,d,commit){
  }
  render()
 }
-function setHeading(n){if(n%10)return '';let total=s.list.filter(r=>!r.pause).length;return '<h2 class="setHeading">Set '+(Math.floor(n/10)+1)+' <small> &middot; Songs '+(n+1)+'&ndash;'+Math.min(n+10,total)+'</small></h2>'}
-function draw(){ruleForm();let n=0,choices=danceChoices()
-$('rows').innerHTML=s.list.map((r,i)=>{let m=s.db[r.k],tools='<button aria-label="Remove" onclick="s.list.splice('+i+',1);draw()">×</button>';return (r.pause?'':setHeading(n))+'<div class=edit><button draggable="true" data-grip="'+i+'" title="Drag to reorder or click to move to a row" aria-label="Move row '+(i+1)+'" onclick="position('+i+')">⠿</button>'+(r.pause?'<b class=song>'+esc(r.pause)+'</b>':'<div class=song><b>'+(++n)+'. '+esc(m.t)+'</b>'+(r.n?' <span class=new>New</span>':'')+'<br><small>'+esc(m.a)+(m.src?' · '+esc(m.src):'')+'</small></div>'+dancePicker(i,m.d,choices)+'<input class=num style="background:'+(m.b?'white':'#fff1ce')+'" type=number step=any placeholder=BPM aria-label=BPM value="'+esc(m.b)+'" oninput="this.style.background=this.value?&quot;white&quot;:&quot;#fff1ce&quot;;Object.assign(s.db[s.list['+i+'].k],{b:bpm(this.value),src:&quot;Edited&quot;});render()">'+[.5,2].map((v,j)=>'<button onclick="tempo('+i+',s.db[s.list['+i+'].k].b*'+v+')">'+['÷2','×2'][j]+'</button>').join('')+'<button onclick="tap('+i+')">Tap</button>')+tools+'</div>'}).join('');render()}
+// Breaks end sets. at[i] is the set of song row i; num[i] its song number.
+function setPlan(){let at=[],num=[],ranges=[],k=-1,n=0,open=false;s.list.forEach((r,i)=>{if(r.pause){open=false;return}if(!open){k++;open=true;ranges[k]={from:n+1,to:n+1}}n++;ranges[k].to=n;at[i]=k;num[i]=n});return {at,num,ranges}}
+function setHeading(i,p){let k=p.at[i],x=p.ranges[k];if(k===undefined||p.num[i]!==x.from)return '';return '<h2 class="setHeading">Set '+(k+1)+' <small> &middot; Songs '+x.from+'&ndash;'+x.to+'</small></h2>'}
+function splitSets(){let rows=s.list.flatMap((r,i)=>r.pause?[]:[i]),k=Math.max(2,Math.round(rows.length/10));for(let j=k-1;j>0;j--)s.list.splice(rows[Math.round(rows.length*j/k)-1]+1,0,{pause:'Break'});draw()}
+function draw(){ruleForm();let n=0,choices=danceChoices(),plan=setPlan()
+$('rows').innerHTML=s.list.map((r,i)=>{let m=s.db[r.k],tools='<button aria-label="Remove" onclick="s.list.splice('+i+',1);draw()">×</button>';return (r.pause?'':setHeading(i,plan))+'<div class=edit><button draggable="true" data-grip="'+i+'" title="Drag to reorder or click to move to a row" aria-label="Move row '+(i+1)+'" onclick="position('+i+')">⠿</button>'+(r.pause?'<b class=song>'+esc(r.pause)+'</b>':'<div class=song><b>'+(++n)+'. '+esc(m.t)+'</b>'+(r.n?' <span class=new>New</span>':'')+'<br><small>'+esc(m.a)+(m.src?' · '+esc(m.src):'')+'</small></div>'+dancePicker(i,m.d,choices)+'<input class=num style="background:'+(m.b?'white':'#fff1ce')+'" type=number step=any placeholder=BPM aria-label=BPM value="'+esc(m.b)+'" oninput="this.style.background=this.value?&quot;white&quot;:&quot;#fff1ce&quot;;Object.assign(s.db[s.list['+i+'].k],{b:bpm(this.value),src:&quot;Edited&quot;});render()">'+[.5,2].map((v,j)=>'<button onclick="tempo('+i+',s.db[s.list['+i+'].k].b*'+v+')">'+['÷2','×2'][j]+'</button>').join('')+'<button onclick="tap('+i+')">Tap</button>')+tools+'</div>'}).join('');render()}
 
 function layoutPrint(){
  const paper=$('paper'),sets=[];let current;
@@ -103,7 +106,7 @@ function layoutPrint(){
  paper.append(sheets);
 }
 
-function render(){showOrder();queueSave();let n=0,missing=0,body=s.list.map(r=>{if(r.pause)return '<div class="entry pause">'+esc(r.pause)+'</div>';let m=s.db[r.k],d=m.d;if(!d||!m.b)missing++;return setHeading(n)+'<div class=entry><b>'+(++n)+'</b><strong>'+esc(d||'—')+'</strong><b>'+ (Math.round(m.b)||'—')+' <em>BPM'+(s.mpm&&/waltz/i.test(d)&&m.b?' · '+Math.round(m.b/3*10)/10+' MPM':'')+'</em></b><span>'+esc([m.t,m.a].filter(Boolean).join(' — '))+'</span></div>'}).join('');$('count').textContent=n+' songs · '+missing+' missing a dance or BPM';$('paper').innerHTML='<header><h1>'+esc(s.title)+'</h1>'+esc(s.date)+'</header><div class="'+(s.cols?'two':'')+'" style="font-size:'+Number(s.size)+'pt">'+body+'</div>';layoutPrint();check()}
+function render(){showOrder();queueSave();let n=0,missing=0,plan=setPlan(),body=s.list.map((r,i)=>{if(r.pause)return '<div class="entry pause">'+esc(r.pause)+'</div>';let m=s.db[r.k],d=m.d;if(!d||!m.b)missing++;return setHeading(i,plan)+'<div class=entry><b>'+(++n)+'</b><strong>'+esc(d||'—')+'</strong><b>'+ (Math.round(m.b)||'—')+' <em>BPM'+(s.mpm&&/waltz/i.test(d)&&m.b?' · '+Math.round(m.b/3*10)/10+' MPM':'')+'</em></b><span>'+esc([m.t,m.a].filter(Boolean).join(' — '))+'</span></div>'}).join('');$('count').textContent=n+' songs · '+missing+' missing a dance or BPM';$('paper').innerHTML='<header><h1>'+esc(s.title)+'</h1>'+esc(s.date)+'</header><div class="'+(s.cols?'two':'')+'" style="font-size:'+Number(s.size)+'pt">'+body+'</div>';layoutPrint();check()}
 const ruleDefaults={fastRun:1,fastMax:3,waltzRun:3,otherRun:1,waltzMin:40,waltzMax:80,bands:{Waltz:[110,160],Polka:[110,130],Swing:[125,160],'West Coast Swing':[95,115],Blues:[null,null],Fusion:[null,null]}}
 function rules(){let r=s.rules||{};return {...ruleDefaults,...r,bands:{...ruleDefaults.bands,...(r.bands||{})}}}
 function families(d){return [...new Set(String(d||'').split(/\s*\/\s*/).map(family).filter(Boolean))]}
@@ -111,7 +114,7 @@ function family(d){d=String(d||'').trim();if(!d)return '';if(/west coast|\bwcs\b
 function band(f,b){let x=rules().bands[f];if(!b||!x||!(x[0]>0)||!(x[1]>0))return '';return b<x[0]?'slow':b>=x[1]?'fast':'medium'}
 function bandAll(fs,b){let t=fs.map(f=>band(f,b)).filter(Boolean);return !t.length?'':t.includes('fast')?'fast':t.every(x=>x==='slow')?'slow':'medium'}
 function check(){
- let R=rules(),notes=[],flag={},sets=[],n=0,fast=[],style=[]
+ let R=rules(),notes=[],flag={},sets=[],n=0,fast=[],style=[],plan=setPlan()
  const runs=[],mark=(run,msg)=>{for(let x of run)flag[x.i]=(flag[x.i]?flag[x.i]+'\n':'')+msg;notes.push(msg);runs.push(run[0].n)}
  const songs=run=>run.length>1?'Songs '+run[0].n+'–'+run.at(-1).n:'Song '+run[0].n
  const endFast=()=>{if(fast.length>R.fastRun)mark(fast,songs(fast)+': '+fast.length+' fast songs in a row ('+fast.map(x=>x.d+' '+Math.round(x.b)).join(', ')+')');fast=[]}
@@ -119,7 +122,7 @@ function check(){
  const endStyle=()=>{let lim=common.includes('Waltz')?R.waltzRun:R.otherRun;if(style.length>lim)mark(style,songs(style)+': '+style.length+' × '+common.join(' / ')+' in a row (aim for at most '+lim+')');style=[];common=[]}
  for(let [i,r] of s.list.entries()){
   if(r.pause){endFast();endStyle();continue}
-  let m=s.db[r.k],d=m.d,fs=families(d),t=bandAll(fs,m.b),k=Math.floor(n/10),x={i,n:++n,d:fs.join('/'),b:m.b}
+  let m=s.db[r.k],d=m.d,fs=families(d),t=bandAll(fs,m.b),k=plan.at[i],x={i,n:++n,d:fs.join('/'),b:m.b}
   let st=sets[k]??={from:n,to:n,songs:0,known:0,w:0,e:0,slow:0,medium:0,fast:0,unchecked:0};st.to=n;st.songs++
   if(fs.length){st.known++;if(fs.includes('Waltz'))fs.length>1?st.e++:st.w++}
   if(t)st[t]++;else st.unchecked++
@@ -135,7 +138,8 @@ function check(){
   if(st.songs-st.unchecked>=4&&!st.slow)warn.push('no slow song')
   warn.forEach(w=>notes.push('Set '+(k+1)+': '+w))
   return '<p><b>Set '+(k+1)+'</b> · '+st.songs+' songs · '+st.w+' waltz, '+(st.e?st.e+' waltz or other, ':'')+(st.known-st.w-st.e)+' other'+(st.songs-st.known?', '+(st.songs-st.known)+' unlabelled':'')+' · '+st.slow+' slow / '+st.medium+' medium / '+st.fast+' fast'+(st.unchecked?' · '+st.unchecked+' not tempo-checked':'')+((c=>c?' · <b style="color:#7a4b00">'+c+' to review</b>':' · ok')(warn.length+runs.filter(x=>x>=st.from&&x<=st.to).length))+'</p>'})
- $('check').innerHTML=lines.join('')+(notes.length?'<ul>'+notes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')
+ let split=s.list.length>12&&!s.list.some(r=>r.pause)?'<p>Breaks mark where sets end. <button onclick="splitSets()">Split into sets of about 10</button> Drag the breaks to adjust.</p>':''
+ $('check').innerHTML=split+lines.join('')+(notes.length?'<ul>'+notes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')
  for(let g of $('rows').querySelectorAll('[data-grip]')){let row=g.closest('.edit'),w=flag[g.dataset.grip];row.classList.toggle('warn',!!w);row.title=w||''}
 }
 function ruleForm(){
