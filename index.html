@@ -40,12 +40,12 @@
 <button onclick="pick('set')">Open playlist CSV</button> <button onclick="pick('tag')">Label CSV songs with one dance</button> <button onclick="manual()">Add song</button></details></section>
 <div id=msg role=status></div>
 <section><b>2 &nbsp; Build the set list</b><p><button onclick="lookup().catch(err)">Find missing BPM</button> Estimates from ReccoBeats for songs with Spotify IDs. Check them by ear.</p>
-<small>Dances and BPM are saved with each song and reused in every set list. List several dances with slashes, such as Waltz / Fusion. Type in the dance field or pick from the arrow. Tap counts tempo from the spacebar. Drag the grip to reorder, or click it to type a position.</small>
+<small>Dances and BPM are saved with each song and reused in every set list. List several dances with slashes, such as Waltz / Fusion. Type in the dance field or pick from the arrow. Tap plays the song and counts tempo from the spacebar. Drag the grip to reorder, or click it to type a position.</small>
 <p id=count></p><div id=check></div><details id=rulebox><summary>Set rules</summary><div id=rules></div><small>Tempo bands are in BPM, counting every beat (waltz MPM × 3). A song is slow below the first number and fast from the second. Defaults come from published social-dance DJ guidance: Richard Powers (cross-step waltz 108–120, fast Viennese from 160) and Stanford Dancebreak (polka 110–125, Lindy 125–160, West Coast 95–105). Blues and fusion are blank because no published ranges were found. Dances without a band aren’t tempo-checked. A break resets the in-a-row counts.</small></details><div id=rows></div><button onclick="pauseRow()">Add break</button></section>
 <section><b>3 &nbsp; Print</b><div class=line><input id=title aria-label="Event title"><input id=date placeholder="Date or subtitle"><select id=size><option value="22">Wall · 22 pt</option><option value="16">Medium · 16 pt</option><option value="12">Compact · 12 pt</option></select><label><input type=checkbox id=cols>Two columns</label><label><input type=checkbox id=mpm>Waltz MPM</label><button class=main onclick="window.print()">Print / Save PDF</button></div>
 <small>Prints Letter landscape, two sets per page, sized automatically. Print at 100% scale with browser headers and footers off. Size and columns change only the preview below. Missing values print as dashes.</small></section>
 <input hidden type=file id=file></main>
-<article id=paper></article><dialog id=tapper><h2 id=tname></h2><p>Tap each beat or press Space. Pause for 4 seconds to restart.</p><button onclick="beat()">Tap</button> <strong id=rate>—</strong> BPM <p><button onclick="applyTap()">Use tempo</button> <button onclick="$('tapper').close()">Cancel</button></p></dialog>
+<article id=paper></article><dialog id=tapper><h2 id=tname></h2><div id=tplay></div><p>Tap each beat or press Space. Pause for 4 seconds to restart.</p><button onclick="beat()">Tap</button> <strong id=rate>—</strong> BPM <p><button onclick="applyTap()">Use tempo</button> <button onclick="$('tapper').close()">Cancel</button></p></dialog>
 <script>
 const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),say=x=>$('msg').textContent=x,err=e=>say(e.message||String(e)),local=location.origin==='http://127.0.0.1:8765',key='pacifica.program.v1'
 let s={db:{},list:[],title:'Set list',date:'',size:'22',cols:false,mpm:false},mode
@@ -144,7 +144,17 @@ function ruleForm(){
 }
 $('rules').addEventListener('change',e=>{let el=e.target,v=el.value===''&&el.dataset.band?null:Number(el.value);if(v!==null&&!(v>=0))return;let r=s.rules=JSON.parse(JSON.stringify(rules()));if(el.dataset.rule)r[el.dataset.rule]=v;else r.bands[el.dataset.band][el.dataset.end]=v;render()})
 function init(){for(let k of ['title','date','size','cols','mpm']){let el=$(k),p=el.type==='checkbox'?'checked':'value';el[p]=s[k];el.oninput=()=>{s[k]=el[p];render()}}draw()}
-let taps=[],ti;function tap(i){ti=i;taps=[];$('rate').textContent='—';$('tname').textContent=s.db[s.list[i].k].t;$('tapper').showModal()}
+let taps=[],ti;function tap(i){ti=i;taps=[];$('rate').textContent='—';$('tname').textContent=s.db[s.list[i].k].t;$('tapper').showModal();playTap(s.list[i].k)}
+// Tap plays the song in Spotify's embedded player, which starts as the window opens and stops when it closes.
+let player,playing='',sounding=false
+function embedApi(){return window.spotifyEmbed??=new Promise((ok,bad)=>{window.onSpotifyIframeApiReady=ok;let sc=document.createElement('script');sc.src='https://open.spotify.com/embed/iframe-api/v1';sc.onerror=()=>{window.spotifyEmbed=null;bad()};document.head.append(sc)})}
+async function playTap(k){let id=idOf(k);$('tplay').hidden=!id;if(!id)return;playing='spotify:track:'+id
+ try{let api=await embedApi();if(!$('tapper').open)return
+  if(player){player.loadUri(playing);return}
+  let el=document.createElement('div');$('tplay').replaceChildren(el)
+  api.createController(el,{uri:playing,width:'100%',height:80},c=>{player=c;c.addListener('playback_update',e=>{sounding=!e.data.isPaused&&e.data.duration>0});c.addListener('ready',()=>{if($('tapper').open)c.play()})})
+ }catch(e){$('tplay').hidden=true}}
+$('tapper').addEventListener('close',()=>{if(sounding)player.pause()})
 function beat(){let t=performance.now();if(t-taps.at(-1)>4000)taps=[];taps.push(t);taps=taps.slice(-17);$('rate').textContent=taps.length<2?'—':Math.round(60000*(taps.length-1)/(t-taps[0]))}
 $('tapper').onkeydown=e=>{if(e.code==='Space'){e.preventDefault();if(!e.repeat)beat()}}
 function applyTap(){if(taps.length>1){tempo(ti,$('rate').textContent);$('tapper').close()}}
