@@ -1,6 +1,6 @@
 # Shared song data
 
-`songs.json` is a shared catalog of songs for social dancing, with each song's dances and BPM already worked out. The data is released under CC0. The Spotify script loads it, so these labels show in Spotify for anyone using the script, with their own labels taking priority.
+`songs.json` is a shared catalog of songs for social dancing, with each song's dances and BPM already worked out. The data is released under CC0. The set list page and the Spotify script read it, and save to it through GitHub's API when a GitHub token with write access is connected. Every change is a commit, so the history shows who changed what.
 
 ## songs.json
 
@@ -13,7 +13,7 @@ Songs are keyed by Spotify track ID:
 
 `d` is one or more dances separated by `/`. `b` is BPM; `src` is `DJ` when a DJ set it and `Estimate` when it came from ReccoBeats. `from` lists the sources, described under `sources`.
 
-It currently holds one DJ's set list of 37 songs.
+It started from one DJ's set list of 37 songs.
 
 ## Principles
 

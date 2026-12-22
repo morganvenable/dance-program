@@ -25,8 +25,13 @@
 }
 </style>
 <main inert><h1>Set list</h1>
-<div class="line top"><b id=saved>Opening catalog…</b><button onclick="attach(false).catch(err)">Link a new catalog file</button><button onclick="attach(true).catch(err)">Open catalog file</button></div><small id=cloud>Your catalog is saved in this browser. To keep it safe or use it on another computer, link a file in Documents or Google Drive; Chrome and Edge then save to it automatically.</small>
-<details><summary>Catalog tools and backups</summary><div class=line><button onclick="resume().catch(err)">Resume file saves</button><button onclick="catalogCSV()">Export catalog CSV</button><button onclick="pick('catalog')">Import edited CSV</button><button onclick="backup()">Download JSON backup</button><button onclick="pick('restore')">Merge backup</button></div><small>On another computer, open the linked file to continue. Edit on one computer at a time. Merge backup combines a backup with this catalog.</small></details><section><b>1 &nbsp; Get songs</b>
+<div class="line top"><b id=online>Loading the online catalog…</b><button id=ghButton onclick="$('ghBox').hidden=!$('ghBox').hidden">Connect GitHub</button></div>
+<div id=ghBox hidden><p>The song catalog is stored online in <a href="https://github.com/morganvenable/dance-program/blob/main/data/songs.json" target="_blank" rel="noreferrer">data/songs.json</a>, which anyone can read. Saving changes needs a GitHub token with write access to that repository.</p>
+<p>1. <a href="https://github.com/settings/personal-access-tokens/new?name=Set%20list&amp;description=Saves%20dances%20and%20BPM%20to%20dance-program&amp;target_name=morganvenable&amp;expires_in=none&amp;contents=write" target="_blank" rel="noreferrer">Create a token</a>. Under Repository access, choose Only select repositories and pick dance-program, then click Generate token.</p>
+<p>2. <label>Paste it here <input id=ghToken size=40 type=password autocomplete=off></label> <button class=main onclick="ghSave().catch(err)">Save</button> <button onclick="ghForget()">Disconnect</button></p>
+<small>The token is kept in this browser only. The Spotify script picks it up from here.</small></div>
+<small id=saved>Opening catalog…</small> <small id=cloud></small>
+<details><summary>Catalog tools and backups</summary><div class=line><button onclick="attach(false).catch(err)">Link a new catalog file</button><button onclick="attach(true).catch(err)">Open catalog file</button><button onclick="resume().catch(err)">Resume file saves</button><button onclick="catalogCSV()">Export catalog CSV</button><button onclick="pick('catalog')">Import edited CSV</button><button onclick="backup()">Download JSON backup</button><button onclick="pick('restore')">Merge backup</button></div><small>Dances and BPM are saved online. A linked file or backup is an extra copy of this browser’s catalog and set list. Merge backup combines a backup with this catalog.</small></details><section><b>1 &nbsp; Get songs</b>
 <p><button onclick="ingest(example)">Load example set list · 37 songs</button> <small>A real social-dance playlist, titles and artists only. No login needed.</small></p>
 <details id=connection><summary>Connect Spotify</summary>
 <p>1. In the <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noreferrer">Spotify developer dashboard</a>, create an app for the Web API, add this exact redirect URI and save. Paste the app’s client ID or dashboard link below. It’s stored only in this browser.</p><code id=redir></code>
@@ -373,11 +378,70 @@ addEventListener('message',e=>{
  say(songsN(n,'song')+' labelled in Spotify added to the catalog.')
  postMessage({type:'setlist-labels-ok',ok},'*')
 })
+// Online catalog: data/songs.json in the public dance-program repository is the shared record of
+// dances and BPM. This browser keeps a copy; changes go online when a GitHub token is saved.
+// setlist.synced holds the online songs as of the last sync, to tell local changes from remote ones.
+const DB={repo:'morganvenable/dance-program',path:'data/songs.json',page:'https://morganvenable.github.io/dance-program/data/songs.json',me:'dj-1'}
+let dbRemote=null,dbBusy=false,dbAgain=false,dbTimer
+const ghKey='setlist.github',syncedKey='setlist.synced',gh=()=>localStorage.getItem(ghKey)||''
+const isId=k=>/^[A-Za-z0-9]{22}$/.test(k)
+const b64e=t=>btoa(unescape(encodeURIComponent(t))),b64d=t=>decodeURIComponent(escape(atob(t.replace(/\s/g,''))))
+const normL=x=>({d:x?.d||'',b:Number(x?.b)||'',e:!!x?.b&&x?.src==='Estimate'}),normR=m=>({d:m?.d||'',b:Number(m?.b)||'',e:!!m?.b&&m?.src==='Estimate'})
+function ghApi(path,opt={}){return fetch('https://api.github.com/repos/'+DB.repo+'/contents/'+path,{...opt,cache:'no-store',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+gh(),...(opt.headers||{})}})}
+async function dbRead(){
+ if(gh()){let r=await ghApi(DB.path+'?ref=main');if(r.status===401)throw Error('GitHub refused the token. Connect GitHub again.');if(!r.ok)throw Error('Could not read the online catalog ('+r.status+').');let j=await r.json();return {doc:JSON.parse(b64d(j.content)),sha:j.sha}}
+ let r=await fetch(DB.page+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('Could not read the online catalog ('+r.status+').');return {doc:await r.json(),sha:''}}
+function localChanges(remote){let out={};for(let[k,x]of Object.entries(s.db)){if(!isId(k))continue;if(!same(normL(x),normR(remote[k])))out[k]=x}return out}
+function onlineNote(t){$('online').textContent=t;$('ghButton').textContent=gh()?'GitHub connected':'Connect GitHub'}
+function dbQueue(){if(!dbRemote)return;clearTimeout(dbTimer);dbTimer=setTimeout(()=>{if(Object.keys(localChanges(dbRemote.songs||{})).length)dbSync()},2500)}
+async function dbSync(){
+ if(dbBusy){dbAgain=true;return}dbBusy=true
+ try{for(let attempt=0;attempt<4;attempt++){
+  let {doc,sha}=await dbRead(),remote=doc.songs||{},base=JSON.parse(localStorage.getItem(syncedKey)||'null'),pulled=0
+  // Remote changes since the last sync come in, unless this browser changed the same song too.
+  for(let[k,m]of Object.entries(remote)){
+   if(base&&same(normR(m),normR(base[k])))continue
+   let x=s.db[k];if(x&&same(normL(x),normR(m)))continue
+   if(x&&(base?!same(normL(x),normR(base[k])):(x.d||x.b)))continue
+   x=s.db[k]??={t:m.t||'',a:m.a||'',b:'',d:''};x.d=m.d||'';x.b=Number(m.b)||'';x.src=x.b?(m.src==='Estimate'?'Estimate':'Edited'):'';pulled++
+  }
+  if(base)for(let k of Object.keys(base))if(!remote[k]&&s.db[k]&&same(normL(s.db[k]),normR(base[k]))){s.db[k].d='';s.db[k].b='';pulled++}
+  let out=localChanges(remote),n=Object.keys(out).length
+  dbRemote=doc
+  if(!n||!gh()){
+   if(!n)localStorage.setItem(syncedKey,JSON.stringify(remote))
+   if(pulled){draw();say(songsN(pulled,'song')+' updated from the online catalog.')}
+   onlineNote(n?'Online catalog: '+songsN(n,'change')+' not saved online yet. Connect GitHub to save them.':'Online catalog · '+songsN(Object.keys(remote).length,'song')+' · up to date')
+   return}
+  let songs={...remote}
+  for(let[k,x]of Object.entries(out)){
+   let r={...(songs[k]||{})};r.t=r.t||x.t||'';r.a=r.a||x.a||''
+   if(x.d)r.d=x.d;else delete r.d
+   if(Number(x.b)){r.b=Math.round(Number(x.b)*10)/10;r.src=x.src==='Estimate'?'Estimate':'DJ'}else{delete r.b;delete r.src}
+   r.from=[...new Set([...(r.from||[]),DB.me])];songs[k]=r
+  }
+  let next={...doc,songs},body=JSON.stringify(next,null,1)+'\n'
+  onlineNote('Saving '+songsN(n,'change')+' online…')
+  let r=await ghApi(DB.path,{method:'PUT',body:JSON.stringify({message:'Label '+songsN(n,'song'),content:b64e(body),sha,branch:'main'})})
+  if(r.status===409||r.status===422)continue
+  if(r.status===401||r.status===403||r.status===404)throw Error('GitHub refused the save ('+r.status+'). Check that the token can write to dance-program.')
+  if(!r.ok)throw Error('Online save failed ('+r.status+').')
+  dbRemote=next;localStorage.setItem(syncedKey,JSON.stringify(songs))
+  if(pulled)draw()
+  onlineNote('Online catalog · '+songsN(Object.keys(songs).length,'song')+' · saved')
+  return}
+  throw Error('The online catalog kept changing. Try again shortly.')
+ }catch(e){onlineNote('Online catalog: '+e.message)}
+ finally{dbBusy=false;if(dbAgain){dbAgain=false;dbSync()}}
+}
+async function ghSave(){let t=$('ghToken').value.trim();if(!t)throw Error('Paste the token first.');localStorage.setItem(ghKey,t);$('ghToken').value='';let r=await ghApi(DB.path+'?ref=main');if(!r.ok){localStorage.removeItem(ghKey);onlineNote('Connect GitHub');throw Error('GitHub refused that token ('+r.status+'). Check it has access to dance-program.')}$('ghBox').hidden=true;say('GitHub connected. Changes now save online.');await dbSync()}
+function ghForget(){localStorage.removeItem(ghKey);$('ghBox').hidden=true;onlineNote('Online catalog: changes stay in this browser until GitHub is connected.')}
 let diskText='',db,handle,ready=false,dirty=false,busy=false,timer,last='',stamp=0
 function note(t){$('saved').textContent=t+' · '+songsN(Object.keys(s.db).length,'song')+' in catalog'}
 function storeOp(mode,action){return new Promise((ok,bad)=>{let tx=db.transaction('data',mode),r=action(tx.objectStore('data'));tx.oncomplete=()=>ok(r.result);tx.onabort=()=>bad(tx.error||Error('Storage failed'))})}
 function queueSave(){
  if(!ready)return
+ dbQueue()
  let data=JSON.stringify(s)
  try{if(localStorage.getItem(key)!==last){note('Another tab changed the catalog. Save a copy before reloading');return}
  localStorage.setItem(key,data);last=data;note('Saved in browser')}
@@ -429,8 +493,8 @@ async function start(){
  else if(JSON.stringify(disk)!==JSON.stringify(s)){handle=null;$('cloud').textContent='Browser and file differ. Open the file or save a new linked copy.'}
  }else{$('cloud').textContent='Reopen '+h.name+' to reconnect file saves, or save a new linked copy.';handle=null}
  }
- }catch(e){handle=null;$('cloud').textContent='Choose a linked file to enable disk saves.'}
- ready=true;init();document.querySelector('main').inert=false;if(!s.list.length&&!Object.keys(s.db).length&&!handle)say('Start with a Spotify playlist, a playlist CSV or the example set list. To keep your song catalog between visits, open or link a catalog file above.');if(hosted&&/[?&]code=/.test(location.search))finishURL(new URL(location.href)).catch(err).finally(()=>history.replaceState(null,'',base))
+ }catch(e){handle=null;$('cloud').textContent=''}
+ ready=true;init();dbSync();addEventListener('focus',()=>dbSync());document.querySelector('main').inert=false;if(!s.list.length&&!Object.keys(s.db).length&&!handle)say('Start with a Spotify playlist, a playlist CSV or the example set list.');if(hosted&&/[?&]code=/.test(location.search))finishURL(new URL(location.href)).catch(err).finally(()=>history.replaceState(null,'',base))
 }
 start().catch(err)
 </script>

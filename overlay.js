@@ -4,7 +4,10 @@
 
 (function () {
   'use strict'
-  const STORE = 'catalog', EDITS = 'edits'
+  const STORE = 'catalog', EDITS = 'edits', TOKEN = 'github', SHARED = 'shared'
+  // The online catalog: data/songs.json in the public dance-program repository.
+  const DB = { api: 'https://api.github.com/repos/morganvenable/dance-program/contents/data/songs.json',
+    page: 'https://morganvenable.github.io/dance-program/data/songs.json', me: 'dj-1' }
   const PAGE_KEY = 'pacifica.program.v1'
 
   // On a set list page (hosted, or a copy opened from disk): merge its catalog into Tampermonkey
@@ -40,7 +43,9 @@
       for (const [id, at] of Object.entries(e.data.ok || {})) if (edits[id]?.at === at) delete edits[id]
       GM_setValue(EDITS, edits)
     })
-    const tick = () => { copy(); deliver() }
+    // The set list page keeps the GitHub token that lets the Spotify side save online.
+    const token = () => { const t = localStorage.getItem('setlist.github'); if (t && t !== GM_getValue(TOKEN, '')) GM_setValue(TOKEN, t) }
+    const tick = () => { copy(); deliver(); token() }
     tick()
     setInterval(tick, 2000)
     return
@@ -58,24 +63,65 @@
   }
   let cat = GM_getValue(STORE, null)
 
-  // Shared song data published with the page: dances and BPM other DJs have contributed.
-  // Your own labels win; shared data fills the gaps. Refreshed once a day.
-  const SHARED = 'shared', DAY = 864e5
+  // The online catalog, refreshed when a page opens if the copy is over two minutes old.
+  // Read through GitHub's API when a token is known (always current), else from the site.
   let shared = GM_getValue(SHARED, { songs: {}, at: 0 })
-  if (Date.now() - shared.at > DAY) {
-    GM_xmlhttpRequest({
-      method: 'GET',
-      url: 'https://morganvenable.github.io/dance-program/data/songs.json',
-      timeout: 15000,
-      onload: r => {
-        if (r.status !== 200) return
-        try {
-          const songs = JSON.parse(r.responseText).songs || {}
-          GM_setValue(SHARED, { songs, at: Date.now() })
-        } catch (e) { /* bad file: keep what we had */ }
-      }
-    })
+  const b64e = t => btoa(unescape(encodeURIComponent(t))), b64d = t => decodeURIComponent(escape(atob(t.replace(/\s/g, ''))))
+  const gh = (method, body) => new Promise((ok, bad) => GM_xmlhttpRequest({
+    method, url: DB.api + (method === 'GET' ? '?ref=main&t=' + Date.now() : ''), timeout: 15000,
+    headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + GM_getValue(TOKEN, ''), 'Content-Type': 'application/json' },
+    data: body ? JSON.stringify(body) : undefined,
+    onload: r => ok(r), onerror: bad, ontimeout: bad }))
+  const readApi = () => gh('GET').then(r => {
+    if (r.status !== 200) throw Error('read ' + r.status)
+    const j = JSON.parse(r.responseText)
+    return { doc: JSON.parse(b64d(j.content)), sha: j.sha }
+  })
+  const readPage = () => new Promise((ok, bad) => GM_xmlhttpRequest({ method: 'GET', url: DB.page + '?t=' + Date.now(), timeout: 15000,
+    onload: r => r.status === 200 ? ok({ doc: JSON.parse(r.responseText), sha: '' }) : bad(Error('read ' + r.status)), onerror: bad, ontimeout: bad }))
+  const keepOnline = songs => { shared = { songs, at: Date.now() }; GM_setValue(SHARED, shared) }
+  function refresh() {
+    (GM_getValue(TOKEN, '') ? readApi().catch(readPage) : readPage())
+      .then(({ doc }) => keepOnline(doc.songs || {})).catch(() => { /* keep the copy we have */ })
   }
+  if (Date.now() - shared.at > 2 * 60000) refresh()
+
+  // Labels set here go straight to the online catalog when a token is known. Until they're saved
+  // they stay in Tampermonkey storage, and a set list page can still take them.
+  let pushing = false
+  async function pushEdits() {
+    if (pushing || !GM_getValue(TOKEN, '')) return
+    pushing = true
+    try {
+      for (let attempt = 0; attempt < 4; attempt++) {
+        const mine = GM_getValue(EDITS, {}), ids = Object.keys(mine)
+        if (!ids.length) return
+        const { doc, sha } = await readApi()
+        const songs = { ...(doc.songs || {}) }
+        for (const id of ids) {
+          const x = mine[id], r = { ...(songs[id] || {}) }
+          r.t = r.t || x.t || ''; r.a = r.a || x.a || ''
+          if (typeof x.d === 'string') { if (x.d) r.d = x.d; else delete r.d }
+          if (x.b !== undefined) { if (Number(x.b)) { r.b = Math.round(Number(x.b) * 10) / 10; r.src = x.src === 'Estimate' ? 'Estimate' : 'DJ' } else { delete r.b; delete r.src } }
+          r.from = [...new Set([...(r.from || []), DB.me])]
+          songs[id] = r
+        }
+        const body = JSON.stringify({ ...doc, songs }, null, 1) + '\n'
+        const r = await gh('PUT', { message: 'Label ' + ids.length + ' song' + (ids.length === 1 ? '' : 's') + ' from Spotify', content: b64e(body), sha, branch: 'main' })
+        if (r.status === 409 || r.status === 422) continue
+        if (r.status !== 200 && r.status !== 201) return
+        keepOnline(songs)
+        // The catalog copy from the set list page must not hold the old values for these songs.
+        const c = GM_getValue(STORE, null)
+        if (c) { const db = { ...c.db }; for (const id of ids) db[id] = { d: songs[id].d || '', b: songs[id].b || '', src: songs[id].src === 'Estimate' ? 'Estimate' : songs[id].b ? 'Edited' : '' }; GM_setValue(STORE, { ...c, db }) }
+        const left = { ...GM_getValue(EDITS, {}) }
+        for (const id of ids) if (left[id]?.at === mine[id].at) delete left[id]
+        GM_setValue(EDITS, left)
+        return
+      }
+    } catch (e) { /* not saved: the edits stay and are tried again later */ } finally { pushing = false }
+  }
+  pushEdits()
   // A dance named in the song title ("Östgöta-Hambo", "Waltz #2") is added to its dances.
   const TITLE_DANCES = [[/\b(waltz|valse?|vals)\b/i, 'Waltz'], [/\bhambo\b/i, 'Hambo'], [/\bpolka\b/i, 'Polka'],
     [/\bmazur(ka|ek)\b/i, 'Mazurka'], [/\bschottis(che|ch)\b/i, 'Schottische'], [/\bpolska\b/i, 'Polska'],
@@ -176,7 +222,7 @@
     const meter = m.d ? meterOf(m.d) : ''
     el.classList.add(m.d && m.b ? 'sl-known' : 'sl-part')
     el.textContent = [m.d || 'dance?', bpm, meter].filter(Boolean).join(' · ')
-    el.title = (m.src === 'Estimate' ? '~ means the BPM is an estimate. ' : '') + (m.guessed?.length ? m.guessed.join(' and ') + ' taken from the title. ' : '') + (m.mine ? 'From your set list catalog.' : m.guessed?.length && !m.src ? '' : 'From the shared song data.') + ' Click to edit.'
+    el.title = (m.src === 'Estimate' ? '~ means the BPM is an estimate. ' : '') + (m.guessed?.length ? m.guessed.join(' and ') + ' taken from the title. ' : '') + (m.mine ? 'From your set list catalog.' : m.guessed?.length && !m.src ? '' : 'From the online catalog.') + ' Click to edit.'
     return el
   }
 
@@ -239,6 +285,7 @@
       GM_setValue(EDITS, edits)
       close()
       all()
+      pushEdits()
     }
     $('.sl-save').onclick = save
     $('.sl-cancel').onclick = close

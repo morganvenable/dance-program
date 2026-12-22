@@ -23,7 +23,9 @@ The script picks up labels from this page at morganvenable.github.io, and from a
 
 ## Your data
 
-Your song catalog and set list are saved in your browser. In Chrome or Edge you can link a JSON file, for example in Google Drive or Documents, and changes save to it automatically. **Download JSON backup** and **Merge backup** move a catalog between browsers. Each web address has its own browser storage, so make a backup before switching between copies of the page.
+Dances and BPM live online in [data/songs.json](data/songs.json), the shared song catalog. Anyone can read it; the page and the Spotify script load it when they open. To save changes, connect GitHub on the page with a token that can write to this repository. The page then saves each change to `songs.json`, and the Spotify script picks up the token and saves labels you set in Spotify the same way. Without a token, changes stay in your browser and are saved online once you connect.
+
+Your set list itself (order, breaks, title) stays in your browser. **Download JSON backup** and **Merge backup** move it between browsers, and in Chrome or Edge you can link a JSON file that saves automatically.
 
 ## Connecting Spotify
 
@@ -35,7 +37,7 @@ No client secret is needed. While a Spotify app is in development mode, only peo
 
 ## Shared song data
 
-`data/` will hold a shared, CC0 catalog of songs for social dancing: each song's dances, BPM and meter, and which DJs' set lists they came from. See [data/README.md](data/README.md).
+[data/songs.json](data/songs.json) is the CC0 catalog of songs for social dancing: each song's dances and BPM and which DJs' set lists they came from. See [data/README.md](data/README.md).
 
 ## License
 
