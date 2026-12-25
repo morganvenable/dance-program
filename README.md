@@ -33,7 +33,7 @@ Your set list itself (order, breaks, title) stays in your browser. **Download JS
 2. Add `https://morganvenable.github.io/dance-program/` as a redirect URI.
 3. Paste the app's client ID into the page. It's stored only in your browser.
 
-No client secret is needed. While a Spotify app is in development mode, only people added as users in its dashboard can sign in.
+Connecting also allows playback: with Spotify Premium, **Play set list** and the ▶ on each row play songs in set-list order right in the page, and Tap plays the song it's timing. Playback needs an internet connection; for offline playback, download the playlist in the Spotify app. No client secret is needed. While a Spotify app is in development mode, only people added as users in its dashboard can sign in.
 
 ## Shared song data
 

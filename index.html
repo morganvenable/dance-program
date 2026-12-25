@@ -1,6 +1,6 @@
 <!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23075753'/%3E%3Ctext x='6' y='25' font-size='26' fill='white'%3E%E2%99%AB%3C/text%3E%3C/svg%3E"><title>Set list</title>
 <style>
-*{box-sizing:border-box}body{margin:auto;max-width:1130px;padding:24px;background:#f5f3ec;color:#173739;font:16px/1.5 system-ui}h1,h2{font:normal 40px Georgia;margin:8px 0 18px}h2{font-size:26px}small,summary{color:#456462}section,details,article{background:white;padding:18px;margin:14px 0;border:1px solid #ced8d1;border-radius:10px}button,input,select{font:inherit;padding:7px;border:1px solid #99ada7;border-radius:5px;max-width:100%;background:white;color:inherit}button,summary{cursor:pointer}button:hover{background:#dcf2eb}.main{background:#075753;color:white}.main:hover{background:#16413e}.line,.edit{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:7px 0}.edit{border-top:1px solid #ddd;padding-top:8px}.song{flex:1;min-width:160px;overflow-wrap:anywhere}.num{width:85px}#msg{color:#973e17;position:sticky;top:0;background:#fff4d8;padding:5px;z-index:2}#msg:empty{display:none}article{color:black}header{text-align:center;border-bottom:3px solid;padding-bottom:10px;margin-bottom:10px}header h1{margin:0}.entry{break-inside:avoid;display:grid;grid-template-columns:2.2em 1fr auto;gap:0 .4em;border-bottom:1px solid #aaa;padding:.35em 0;line-height:1.2;overflow-wrap:anywhere}.entry span{grid-column:2/4;font-size:.67em}.entry em{font-size:.6em;font-style:normal}.two{column-count:2;column-gap:2em}.pause{display:block;text-align:center;font-weight:bold;border-block:2px solid}dialog{border:1px solid #999;border-radius:10px}dialog::backdrop{background:#1238}
+*{box-sizing:border-box}body{margin:auto;max-width:1130px;padding:24px;background:#f5f3ec;color:#173739;font:16px/1.5 system-ui}h1,h2{font:normal 40px Georgia;margin:8px 0 18px}h2{font-size:26px}small,summary{color:#456462}section,details,article{background:white;padding:18px;margin:14px 0;border:1px solid #ced8d1;border-radius:10px}button,input,select{font:inherit;padding:7px;border:1px solid #99ada7;border-radius:5px;max-width:100%;background:white;color:inherit}button,summary{cursor:pointer}button:hover{background:#dcf2eb}.main{background:#075753;color:white}.main:hover{background:#16413e}.line,.edit{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:7px 0}.edit.playing{background:#e6f6ec;outline:2px solid #1db954}.edit{border-top:1px solid #ddd;padding-top:8px}.song{flex:1;min-width:160px;overflow-wrap:anywhere}.num{width:85px}#msg{color:#973e17;position:sticky;top:0;background:#fff4d8;padding:5px;z-index:2}#msg:empty{display:none}article{color:black}header{text-align:center;border-bottom:3px solid;padding-bottom:10px;margin-bottom:10px}header h1{margin:0}.entry{break-inside:avoid;display:grid;grid-template-columns:2.2em 1fr auto;gap:0 .4em;border-bottom:1px solid #aaa;padding:.35em 0;line-height:1.2;overflow-wrap:anywhere}.entry span{grid-column:2/4;font-size:.67em}.entry em{font-size:.6em;font-style:normal}.two{column-count:2;column-gap:2em}.pause{display:block;text-align:center;font-weight:bold;border-block:2px solid}dialog{border:1px solid #999;border-radius:10px}dialog::backdrop{background:#1238}
 @page{margin:14mm}@media print{body{padding:0;background:white;max-width:none}main,dialog{display:none!important}article{border:none;padding:0;margin:0}header{break-after:avoid}}
 @media screen{body{max-width:1080px;background:#f6f5ef;padding:clamp(14px,4vw,48px)}main>h1{font-size:clamp(38px,6vw,62px);letter-spacing:-.04em}.top>b{margin-right:auto}section>b:first-child{font-size:21px;letter-spacing:-.02em}section{padding:22px}a{color:#00635a}button{font-weight:550;font-size:14px;padding:9px 12px}article{box-shadow:0 8px 30px #243c3812;padding:5%}.edit button{padding:7px}.edit{padding-block:12px}#cloud{display:block;margin:10px 0}#paper:before{content:'PRINT PREVIEW';display:block;letter-spacing:.2em;color:#537471;font:600 12px system-ui;margin-bottom:20px}}
 [data-grip]{cursor:grab;font-size:21px!important;line-height:1}.edit.drop{outline:2px solid #08766d;background:#e3f4ee}#orderStatus{font-weight:600}.edit.warn{box-shadow:inset 4px 0 #d98a00}#check{margin:0 0 12px}#check p{margin:2px 0}#check ul{margin:4px 0 8px;padding-left:20px;color:#7a4b00}#rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px 18px;margin:8px 0}#rules label{display:flex;justify-content:space-between;gap:8px;align-items:center}#rules input{width:4.5em}#rules span{display:flex;gap:4px}.new{font:700 11px system-ui;letter-spacing:.05em;text-transform:uppercase;background:#fff1ce;color:#7a4b00;border-radius:4px;padding:1px 5px;vertical-align:2px}.danceField{display:inline-block;position:relative;width:215px;max-width:100%}.danceField select{display:block;width:100%;height:40px;cursor:pointer}.danceField input{position:absolute;left:0;top:0;width:calc(100% - 29px);height:40px;border-radius:5px 0 0 5px}.danceField input:focus{outline:2px solid #08766d;z-index:1}.danceField select:focus-visible{outline:2px solid #08766d}.setHeading{font:700 1em/1.3 system-ui;margin:1.1em 0 .3em;padding:.45em 0;border-top:3px solid;border-bottom:1px solid;break-after:avoid;break-inside:avoid}.setHeading small{font-size:.65em;font-weight:400;color:inherit}#rows .setHeading{font-size:22px}
@@ -36,7 +36,7 @@
 <details id=connection><summary>Connect Spotify</summary>
 <p>1. In the <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noreferrer">Spotify developer dashboard</a>, create an app for the Web API, add this exact redirect URI and save. Paste the app’s client ID or dashboard link below. It’s stored only in this browser.</p><code id=redir></code>
 <p><label>Client ID or dashboard link <input id=client size=38></label></p>
-<p>2. <button class=main onclick="login().catch(err)">Connect Spotify</button> and approve playlist editing<span class=paste> in the new tab</span>. If you connected earlier with read-only access, connect again.</p>
+<p>2. <button class=main onclick="login().catch(err)">Connect Spotify</button> and approve playlist editing and playback<span class=paste> in the new tab</span>. Playing songs in this page needs Spotify Premium. If you connected before playback was added, connect again.</p>
 <div class=paste><p>3. The new tab may say it cannot connect. Copy its address from the address bar. It should start with <code>http://127.0.0.1:8765/?code=</code>. Keep this temporary address private.</p>
 <label>Address after approval<textarea id=redirect rows=5 spellcheck=false autocomplete=off style="display:block;width:100%;overflow-wrap:anywhere;font:15px monospace;padding:10px"></textarea></label>
 <button onclick="finish().catch(err)">Finish connecting</button></div></details>
@@ -44,7 +44,7 @@
 <small id=orderStatus></small><p>Pick songs in Spotify and add them to the playlist. <b>Get new songs from Spotify</b> adds them to the end of your set list, marked New, and removes songs you deleted there after asking. Your order is kept. <b>Send order to Spotify</b> shows the changes, then reorders the playlist to match. Nothing syncs automatically.</p><p><small>To see each song’s dances and BPM while browsing Spotify in Chrome, install the <a href="https://morganvenable.github.io/dance-program/setlist.user.js">Tampermonkey script</a>. It reads the catalog of this page at morganvenable.github.io.</small></p><details><summary>CSV import and adding songs by hand</summary><p>Open a playlist CSV from <a target="_blank" rel="noreferrer" href="https://exportify.net/">Exportify</a>. To label every song in a one-style playlist, such as a playlist of waltzes, use Label CSV songs with one dance.</p>
 <button onclick="pick('set')">Open playlist CSV</button> <button onclick="pick('tag')">Label CSV songs with one dance</button> <button onclick="manual()">Add song</button></details></section>
 <div id=msg role=status></div>
-<section><b>2 &nbsp; Build the set list</b><p><button onclick="lookup().catch(err)">Find missing BPM</button> Estimates from ReccoBeats for songs with Spotify IDs. Check them by ear.</p>
+<section><b>2 &nbsp; Build the set list</b><div class=line id=player><button onclick="playFrom(0).catch(err)">▶ Play set list</button><button aria-label=Previous onclick="sp?.previousTrack()">⏮</button><button aria-label="Pause or resume" onclick="sp?.togglePlay()">⏯</button><button aria-label=Next onclick="sp?.nextTrack()">⏭</button><small id=now>Plays in this page through Spotify (Premium, online).</small></div><p><button onclick="lookup().catch(err)">Find missing BPM</button> Estimates from ReccoBeats for songs with Spotify IDs. Check them by ear.</p>
 <small>Dances and BPM are saved with each song and reused in every set list. List several dances with slashes, such as Waltz / Fusion. Type in the dance field or pick from the arrow. Tap plays the song and counts tempo from the spacebar. Drag the grip to reorder, or click it to type a position. Breaks mark where sets end.</small>
 <p id=count></p><div id=check></div><details id=rulebox><summary>Set rules</summary><div id=rules></div><small>Tempo bands are in BPM, counting every beat (waltz MPM × 3). A song is slow below the first number and fast from the second. Defaults come from published social-dance DJ guidance: Richard Powers (cross-step waltz 108–120, fast Viennese from 160) and Stanford Dancebreak (polka 110–125, Lindy 125–160, West Coast 95–105). Blues and fusion are blank because no published ranges were found. Dances without a band aren’t tempo-checked. A break ends a set and resets the in-a-row counts.</small></details><div id=rows></div><button onclick="pauseRow()">Add break</button></section>
 <section><b>3 &nbsp; Print</b><div class=line><input id=title aria-label="Event title"><input id=date placeholder="Date or subtitle"><select id=size><option value="22">Wall · 22 pt</option><option value="16">Medium · 16 pt</option><option value="12">Compact · 12 pt</option></select><label><input type=checkbox id=cols>Two columns</label><label><input type=checkbox id=mpm>Waltz MPM</label><button class=main onclick="window.print()">Print / Save PDF</button></div>
@@ -98,7 +98,7 @@ function setPlan(){let at=[],num=[],ranges=[],k=-1,n=0,open=false;s.list.forEach
 function setHeading(i,p){let k=p.at[i],x=p.ranges[k];if(k===undefined||p.num[i]!==x.from)return '';return '<h2 class="setHeading">Set '+(k+1)+' <small> &middot; Songs '+x.from+'&ndash;'+x.to+'</small></h2>'}
 function splitSets(){let rows=s.list.flatMap((r,i)=>r.pause?[]:[i]),k=Math.max(2,Math.round(rows.length/10));for(let j=k-1;j>0;j--)s.list.splice(rows[Math.round(rows.length*j/k)-1]+1,0,{pause:'Break'});draw()}
 function draw(){ruleForm();let n=0,choices=danceChoices(),plan=setPlan()
-$('rows').innerHTML=s.list.map((r,i)=>{let m=s.db[r.k],tools='<button aria-label="Remove" onclick="s.list.splice('+i+',1);draw()">×</button>';return (r.pause?'':setHeading(i,plan))+'<div class=edit><button draggable="true" data-grip="'+i+'" title="Drag to reorder or click to move to a row" aria-label="Move row '+(i+1)+'" onclick="position('+i+')">⠿</button>'+(r.pause?'<b class=song>'+esc(r.pause)+'</b>':'<div class=song><b>'+(++n)+'. '+esc(m.t)+'</b>'+(r.n?' <span class=new>New</span>':'')+'<br><small>'+esc(m.a)+(m.src?' · '+esc(m.src):'')+'</small></div>'+dancePicker(i,m.d,choices)+'<input class=num style="background:'+(m.b?'white':'#fff1ce')+'" type=number step=any placeholder=BPM aria-label=BPM value="'+esc(m.b)+'" oninput="this.style.background=this.value?&quot;white&quot;:&quot;#fff1ce&quot;;Object.assign(s.db[s.list['+i+'].k],{b:bpm(this.value),src:&quot;Edited&quot;});render()">'+[.5,2].map((v,j)=>'<button onclick="tempo('+i+',s.db[s.list['+i+'].k].b*'+v+')">'+['÷2','×2'][j]+'</button>').join('')+'<button onclick="tap('+i+')">Tap</button>')+tools+'</div>'}).join('');render()}
+$('rows').innerHTML=s.list.map((r,i)=>{let m=s.db[r.k],tools='<button aria-label="Remove" onclick="s.list.splice('+i+',1);draw()">×</button>';return (r.pause?'':setHeading(i,plan))+'<div class=edit><button draggable="true" data-grip="'+i+'" title="Drag to reorder or click to move to a row" aria-label="Move row '+(i+1)+'" onclick="position('+i+')">⠿</button>'+(!r.pause&&idOf(r.k)?'<button aria-label="Play from here" title="Play from here" onclick="playFrom('+i+').catch(err)">▶</button>':'')+(r.pause?'<b class=song>'+esc(r.pause)+'</b>':'<div class=song><b>'+(++n)+'. '+esc(m.t)+'</b>'+(r.n?' <span class=new>New</span>':'')+'<br><small>'+esc(m.a)+(m.src?' · '+esc(m.src):'')+'</small></div>'+dancePicker(i,m.d,choices)+'<input class=num style="background:'+(m.b?'white':'#fff1ce')+'" type=number step=any placeholder=BPM aria-label=BPM value="'+esc(m.b)+'" oninput="this.style.background=this.value?&quot;white&quot;:&quot;#fff1ce&quot;;Object.assign(s.db[s.list['+i+'].k],{b:bpm(this.value),src:&quot;Edited&quot;});render()">'+[.5,2].map((v,j)=>'<button onclick="tempo('+i+',s.db[s.list['+i+'].k].b*'+v+')">'+['÷2','×2'][j]+'</button>').join('')+'<button onclick="tap('+i+')">Tap</button>')+tools+'</div>'}).join('');render();if(spState)showNow(spState)}
 
 function layoutPrint(){
  const paper=$('paper'),sets=[];let current;
@@ -157,13 +157,45 @@ let taps=[],ti;function tap(i){ti=i;taps=[];$('rate').textContent='—';$('tname
 // Tap plays the song in Spotify's embedded player, which starts as the window opens and stops when it closes.
 let player,playing='',sounding=false
 function embedApi(){return window.spotifyEmbed??=new Promise((ok,bad)=>{window.onSpotifyIframeApiReady=ok;let sc=document.createElement('script');sc.src='https://open.spotify.com/embed/iframe-api/v1';sc.onerror=()=>{window.spotifyEmbed=null;bad()};document.head.append(sc)})}
-async function playTap(k){let id=idOf(k);$('tplay').hidden=!id;if(!id)return;playing='spotify:track:'+id
+async function playTap(k){let id=idOf(k);$('tplay').hidden=!id;tapSdk=false;if(!id)return;playing='spotify:track:'+id
+ if(ss.play==='yes'){$('tplay').hidden=true;tapSdk=true;try{await spPlay([playing],0)}catch(e){say(e.message)}return}
  try{let api=await embedApi();if(!$('tapper').open)return
   if(player){player.loadUri(playing);return}
   let el=document.createElement('div');$('tplay').replaceChildren(el)
   api.createController(el,{uri:playing,width:'100%',height:80},c=>{player=c;c.addListener('playback_update',e=>{sounding=!e.data.isPaused&&e.data.duration>0});c.addListener('ready',()=>{if($('tapper').open)c.play()})})
  }catch(e){$('tplay').hidden=true}}
-$('tapper').addEventListener('close',()=>{if(sounding)player.pause()})
+$('tapper').addEventListener('close',()=>{if(tapSdk)sp?.pause();else if(sounding)player.pause()})
+// Playback in this page through Spotify's Web Playback SDK. The page becomes a Spotify device named
+// Set list; it needs Spotify Premium, an internet connection and the playback permission.
+let sp=null,spDevice='',spWait=null,tapSdk=false,spState=null
+function spLoad(){
+ if(ss.play!=='yes')connectError('Connect Spotify again to allow playback in this page.')
+ return spWait??=new Promise((ok,bad)=>{
+  const fail=m=>{spWait=null;spDevice='';bad(Error(m))}
+  window.onSpotifyWebPlaybackSDKReady=()=>{
+   sp=new Spotify.Player({name:'Set list',volume:.8,getOAuthToken:cb=>api('me').then(()=>cb(ss.token),()=>cb(ss.token))})
+   sp.addListener('ready',({device_id})=>{spDevice=device_id;ok(sp)})
+   sp.addListener('not_ready',()=>{spDevice='';spWait=null})
+   sp.addListener('account_error',()=>{fail('Playing songs in this page needs Spotify Premium.');say('Playing songs in this page needs Spotify Premium.')})
+   sp.addListener('authentication_error',()=>fail('Connect Spotify again to allow playback in this page.'))
+   sp.addListener('initialization_error',({message})=>fail('This browser can’t play Spotify here: '+message))
+   sp.addListener('playback_error',({message})=>say('Spotify playback error: '+message))
+   sp.addListener('player_state_changed',showNow)
+   sp.connect()
+  }
+  let sc=document.createElement('script');sc.src='https://sdk.scdn.co/spotify-player.js';sc.onerror=()=>fail('Could not load Spotify’s player. Check the connection.');document.head.append(sc)
+ })}
+async function spPlay(uris,position){sp?.activateElement?.();await spLoad();await api('me/player/play?device_id='+spDevice,{method:'PUT',body:JSON.stringify({uris,offset:{position}})})}
+async function playFrom(i){
+ let rows=s.list.flatMap((r,j)=>!r.pause&&idOf(r.k)?[[j,idOf(r.k)]]:[])
+ if(!rows.length)throw Error('No songs with Spotify IDs to play.')
+ await spPlay(rows.map(([,id])=>'spotify:track:'+id),Math.max(0,rows.findIndex(([j])=>j>=i)))
+}
+function showNow(st){spState=st
+ let t=st?.track_window?.current_track,ids=t?[t.id,t.linked_from?.id].filter(Boolean):[]
+ $('now').textContent=t?(st.paused?'Paused: ':'Playing: ')+t.name+' — '+t.artists.map(a=>a.name).join(', '):''
+ for(let g of $('rows').querySelectorAll('[data-grip]')){let r=s.list[g.dataset.grip];g.closest('.edit').classList.toggle('playing',!!r&&!r.pause&&ids.includes(idOf(r.k)))}
+}
 function beat(){let t=performance.now();if(t-taps.at(-1)>4000)taps=[];taps.push(t);taps=taps.slice(-17);$('rate').textContent=taps.length<2?'—':Math.round(60000*(taps.length-1)/(t-taps[0]))}
 $('tapper').onkeydown=e=>{if(e.code==='Space'){e.preventDefault();if(!e.repeat)beat()}}
 function applyTap(){if(taps.length>1){tempo(ti,$('rate').textContent);$('tapper').close()}}
@@ -181,7 +213,7 @@ async function login(){
  $('client').value=localStorage.client=client_id
  ss.ver=enc(crypto.getRandomValues(new Uint8Array(48)));ss.state=crypto.randomUUID()
  let challenge=enc(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ss.ver)))
- let url='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id,response_type:'code',redirect_uri:base,scope:'playlist-read-private playlist-read-collaborative playlist-modify-public playlist-modify-private',state:ss.state,code_challenge_method:'S256',code_challenge:challenge})
+ let url='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id,response_type:'code',redirect_uri:base,scope:'playlist-read-private playlist-read-collaborative playlist-modify-public playlist-modify-private streaming user-read-email user-read-private user-modify-playback-state user-read-playback-state',state:ss.state,code_challenge_method:'S256',code_challenge:challenge})
  if(hosted){queueSave();if(handle&&(dirty||busy)){say('Finishing the file save first…');while(busy||dirty){await flush();await new Promise(r=>setTimeout(r,100))}}location.assign(url);return}
  window.open(url,'_blank','noopener')
  say('After approval, paste the address from the new tab into step 3.')
@@ -203,7 +235,7 @@ async function finishURL(u){
  let response=await fetch('https://accounts.spotify.com/api/token',{method:'POST',body:new URLSearchParams({grant_type:'authorization_code',code:p.get('code'),redirect_uri:base,client_id:localStorage.client,code_verifier:ss.ver})})
  if(!response.ok)throw Error('Spotify rejected the sign-in ('+response.status+'). Click Connect Spotify for a fresh code and check the registered redirect URI.')
  let r=await response.json();if(!r.access_token)throw Error('Spotify did not return an access token.')
- ss.token=r.access_token;ss.refresh=r.refresh_token||'';ss.edit=!r.scope||r.scope.includes('playlist-modify-')?'yes':'';delete ss.ver;delete ss.state;$('connection').open=false;say('Spotify connected.')
+ ss.token=r.access_token;ss.refresh=r.refresh_token||'';ss.edit=!r.scope||r.scope.includes('playlist-modify-')?'yes':'';ss.play=r.scope?.includes('streaming')?'yes':'';delete ss.ver;delete ss.state;$('connection').open=false;say('Spotify connected.')
 }
 const songsN=(n,w)=>n+' '+w+(n===1?'':'s'),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
 const order=()=>s.list.filter(r=>!r.pause).map(r=>r.k)
@@ -226,7 +258,7 @@ async function api(path,opt={},retry=true){
  if(r.status===403)connectError('Spotify denied access. Reconnect with playlist editing permission and check that you can edit this playlist.')
  if(r.status===429)throw Error('Spotify rate limit. Retry after '+(r.headers.get('Retry-After')||60)+' seconds.')
  if(!r.ok)throw Error('Spotify request failed ('+r.status+'). Check the playlist before retrying.')
- return r.json()
+ let text=await r.text();return text?JSON.parse(text):null
 }
 async function remote(id){
  const path='playlists/'+id,meta=()=>api(path+'?fields=name,snapshot_id')
