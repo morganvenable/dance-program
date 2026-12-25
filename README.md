@@ -15,6 +15,10 @@ Build set lists for social dances. Pick songs in Spotify, then use this page to 
 - **Checks sets.** It warns about fast songs back to back, too many of one dance in a row, a waltz share that's too high or too low, and sets with too many fast songs or no slow one. Limits and tempo bands are editable. The defaults come from Richard Powers' and Stanford Dancebreak's social-dance DJ guidance; blues and fusion are left for you to set.
 - **Prints** on Letter landscape, two sets per page.
 
+## BPM sources
+
+**Find missing BPM** asks [ReccoBeats](https://reccobeats.com) for songs with Spotify IDs, then [GetSongBPM](https://getsongbpm.com) for the rest, searched by title and artist. GetSongBPM needs a free key from [getsongbpm.com/api](https://getsongbpm.com/api); paste it under **GetSongBPM key** on the page. Both give estimates; check them by ear.
+
 ## Dances and BPM in Spotify
 
 [setlist.user.js](https://morganvenable.github.io/dance-program/setlist.user.js) is a Tampermonkey script for Chrome. Opening that link with Tampermonkey installed offers to install it. The script loads the current overlay from this site each time a page opens, so changes arrive without reinstalling. While you browse the Spotify web player, each track row shows the song's dances, BPM and meter from your catalog. Songs you haven't labelled use the [shared song data](data/) when it has them. Songs without a BPM get an estimate from [ReccoBeats](https://reccobeats.com), marked `~`. Songs with neither show "add dance", and songs already in your set list are ticked. Click a label to set the song's dances or correct its BPM; the next time this page is open, those labels are added to your catalog. Meter is inferred from the dance name; no public source gives a song's time signature.
