@@ -11,7 +11,7 @@ Songs are keyed by Spotify track ID:
   "d": "Cross-Step Waltz", "b": 94, "src": "DJ", "from": ["dj-1"]}
 ```
 
-`d` is one or more dances separated by `/`. `b` is BPM; `src` is `DJ` when a DJ set it and `Estimate` when it came from ReccoBeats. `from` lists the sources, described under `sources`.
+`d` is one or more dances separated by `/`. `b` is BPM; `src` is `DJ` when a DJ set it and `Estimate` when it came from a database such as ReccoBeats or Deezer. `from` lists the sources, described under `sources`.
 
 It started from one DJ's set list of 37 songs.
 

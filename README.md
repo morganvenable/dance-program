@@ -17,7 +17,13 @@ Build set lists for social dances. Pick songs in Spotify, then use this page to 
 
 ## BPM sources
 
-**Find missing BPM** asks [ReccoBeats](https://reccobeats.com) for songs with Spotify IDs, then [GetSongBPM](https://getsongbpm.com) for the rest, searched by title and artist. GetSongBPM needs a free key from [getsongbpm.com/api](https://getsongbpm.com/api); paste it under **GetSongBPM key** on the page. Both give estimates; check them by ear.
+**Find missing BPM** asks these in turn, moving on only for songs still without a BPM:
+
+1. [ReccoBeats](https://reccobeats.com), for songs with Spotify IDs.
+2. [Deezer](https://www.deezer.com), by ISRC when the catalog has one, otherwise by title and artist. No key needed.
+3. [GetSongBPM](https://getsongbpm.com), by title and artist. Optional: it needs a free key from [getsongbpm.com/api](https://getsongbpm.com/api), pasted under **GetSongBPM key** on the page.
+
+All of them give estimates; check them by ear.
 
 ## Dances and BPM in Spotify
 
